@@ -1,0 +1,8 @@
+{
+  "id": 57,
+  "type": "log",
+  "message": "Created GHST-47 to keep users on the edit page after saving changes, using the global success toast for feedback while preserving create/delete destinations.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-25T03:01:41.785085Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": 39,
+  "title": "Refine Users page export panel layout",
+  "description": "",
+  "plan": "## Plan\n\n1. [done] Convert the Users page header/summary from a card into an unframed page header with inline actions and metric tiles.\n2. [done] Change the header Exportar CSV action to toggle the export panel instead of starting the export.\n3. [done] Keep the export panel hidden by default, automatically visible while an export is active, and place it before search.\n4. [done] Add a recent-export cue in the header metrics/button so completed exports remain discoverable while the panel is hidden.\n5. [done] Build the frontend and inspect the resulting diff.\n6. [done] Verify pagination behavior: backend uses paginate(10), frontend hides pagination for a single page, and current local data has 1 user.\n7. [done] Remove pagination range wording from summary metrics.\n\n## Implementation Notes\n\n- Updated resources/js/Pages/Users/Index.jsx only.\n- Replaced the nested summary card with an unframed header plus compact metric tiles.\n- Added a toggled CSV export panel above search; the actual export request button now lives inside that panel.\n- Added an export button badge for recent finished exports and kept the latest export metric visible in the header.\n- Removed pagination range text from the total users metric and replaced page-specific admin wording.\n- Verified with npm run build and git diff --check.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-39",
+  "legacy_id": "",
+  "created_at": "2026-05-24T13:16:12.826817Z",
+  "updated_at": "2026-05-25T20:38:46.712379Z"
+}

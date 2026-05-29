@@ -1,0 +1,8 @@
+{
+  "id": 8,
+  "type": "log",
+  "message": "GHST-14: Docker/local environment gaps fixed. Auto-migrations enabled in dev (RUN_MIGRATIONS=true). Added compose.test.yaml + composer docker-test (PostgreSQL testing DB). Created .env.docker reference. Updated AGENTS.md with environment switching docs. All tests pass both locally (SQLite) and in Docker (PostgreSQL): 6/6, 17 assertions.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-14T12:43:59.228351Z"
+}

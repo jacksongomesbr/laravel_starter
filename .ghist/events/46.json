@@ -1,0 +1,8 @@
+{
+  "id": 46,
+  "type": "log",
+  "message": "Implemented GHST-41 navigation normalization: sidebar and breadcrumb links now use Inertia Link instead of raw anchors, matching user menu SPA navigation. Build and diff check passed.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-24T17:51:03.707126Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": 12,
+  "type": "log",
+  "message": "GHST-18: Create user form improved. Removed password/confirmation fields (auto-generates 32-char random password). Added is_admin checkbox. Updated StoreUserRequest (boolean rule), UserController::store (Str::random), Create.jsx (removed password state, added is_admin checkbox).",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-14T22:19:36.534409Z"
+}

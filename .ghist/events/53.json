@@ -1,0 +1,8 @@
+{
+  "id": 53,
+  "type": "log",
+  "message": "Created GHST-45 after Browser review of /notifications found horizontal table overflow, truncated notification content, weak unread/read hierarchy, and missing status/type filtering.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-24T19:16:54.472559Z"
+}

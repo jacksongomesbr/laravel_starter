@@ -1,0 +1,15 @@
+{
+  "id": 13,
+  "title": "Update Docker stack for proper soketi WebSocket + broadcasting config",
+  "description": "",
+  "plan": "## Implementation Notes\n\n**Root cause**: The compose.yaml already had a soketi container (Pusher-compatible WebSocket server) but the app was configured with Laravel Reverb credentials (REVERB_HOST=soketi, reverb driver). Soketi doesn't speak the Reverb protocol — it speaks Pusher. The fix switches broadcasting to the pusher driver and aligns all credentials.\n\n### Changes Made\n\n**config/broadcasting.php**:\n- Default connection: `null` → `pusher`\n- Pusher connection: defaults now `localhost:6001/http` (was `8643/https` with real Pusher fallback)\n\n**echo.js** (frontend WebSocket client):\n- Broadcaster: `reverb` → `pusher`\n- Env vars: `VITE_REVERB_*` → `VITE_PUSHER_*`\n- Fallback: `wsHost` defaults to `window.location.hostname` if env var is empty\n\n**.env / .env.example**:\n- `BROADCAST_CONNECTION`: `reverb` → `pusher`\n- All `REVERB_*` vars replaced with `PUSHER_*`\n- `PUSHER_HOST=localhost`, `PUSHER_PORT=6001` (matches soketi's exposed port)\n- `VITE_REVERB_*` → `VITE_PUSHER_*`\n\n**compose.yaml**:\n- App env: `REVERB_*` → `PUSHER_*` with correct Docker hostname `soketi`\n- Added `VITE_PUSHER_*` vars (default `localhost` for browser access)\n- `BROADCAST_CONNECTION`: hardcoded to `pusher` (was `${BROADCAST_CONNECTION:-reverb}`)\n- Soketi defaults: `soketi-app-key`/`soketi-app-secret` (were `laravel`)\n\n**compose.prod.yaml**:\n- Added new `soketi` service (was completely missing)\n- Added `BROADCAST_CONNECTION=pusher` + `PUSHER_*` env vars to app\n- Added `soketi` to app's `depends_on`\n\n**docker/entrypoint.sh**:\n- Added `BROADCAST_CONNECTION`, `PUSHER_*`, `REDIS_*` to dynamic .env generator\n\n### How It Works\n\n```\nBrowser (Echo/PusherJS)\n  │ ws://localhost:6001 (dev) / ws://soketi:6001 (Docker)\n  ▼\nsoketi container (quay.io/soketi/soketi:latest-16-alpine)\n  │ receives Pusher protocol events\n  ▼\nLaravel app (pusher driver → PHP pusher-php-server → HTTP to soketi API)\n  │ dispatches ShouldBroadcast events\n  ▼\nQueue worker (processes broadcast jobs)\n```\n\n### Verification\n- Pint: passed\n- PHPUnit: 6/6 tests pass\n- npm build: succeeds\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-13",
+  "legacy_id": "",
+  "created_at": "2026-05-14T03:12:31.151549Z",
+  "updated_at": "2026-05-14T11:58:13.220286Z"
+}

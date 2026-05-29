@@ -1,0 +1,15 @@
+{
+  "id": 51,
+  "title": "Password setup link flow for self registration",
+  "description": "",
+  "plan": "## Plan\n1. Inspect migrations, mail patterns, auth requests/controllers, and register/login UI. - done\n2. Add user fields and token storage for pending password setup. - done\n3. Add backend services/routes/controllers for sending, resending, and completing setup links. - done\n4. Update register UI to collect only account name, full name, and email, with pending/resend UX. - done\n5. Add setup-password UI and login/pending account messaging. - done\n6. Add focused feature tests and run Pint, tests, build, diff check, and Browser verification. - done\n\n## Implementation Notes\n- Added user password setup state via password_setup_required and password_changed_at.\n- Self-registration now creates a pending account with an unusable random password, sends a one-time setup link by email, and redirects back to a confirmation/resend screen.\n- Added password setup link mail and setup-password page; completing the setup sets the password, clears pending state, records password_changed_at, and deletes the token.\n- Pending account-name checks now show a resend path instead of a dead end; active existing names still block registration.\n- Admin-created accounts are unchanged and do not enter the setup-link flow.\n- Applied the new migration to the local Docker app for Browser verification.\n- Verification passed: Pint, ./bin/docker-test --filter RegisterTest, composer test, npm run build, git diff --check, and in-app Browser checks for registration, confirmation/resend, pending duplicate, and expired setup-link screens.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-51",
+  "legacy_id": "",
+  "created_at": "2026-05-25T19:36:43.436735Z",
+  "updated_at": "2026-05-25T20:38:55.274741Z"
+}

@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+# Start all Docker services and the Vite dev server inside the app container.
+# A single Ctrl-C stops Vite and brings all services down cleanly.
+#
+# Usage:
+#   ./bin/docker-dev
+#   composer dev
+
+# Bring services up in the background, waiting until healthy before starting Vite.
+echo "Starting Docker services..."
+docker compose up -d --wait
+
+# Trap Ctrl-C (and normal exit) to stop all services on the way out.
+cleanup() {
+    echo ""
+    echo "Stopping Docker services..."
+    docker compose down
+}
+trap cleanup INT TERM EXIT
+
+echo "Services ready. Starting Vite dev server (http://localhost:5173)..."
+echo "Press Ctrl-C to stop everything."
+
+# Run Vite inside the container in the foreground.
+# When this exits (Ctrl-C or error), the trap fires and brings services down.
+docker compose exec app npm run dev

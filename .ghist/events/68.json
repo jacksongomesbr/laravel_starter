@@ -1,0 +1,8 @@
+{
+  "id": 68,
+  "type": "log",
+  "message": "Implemented GHST-55: user CSV exports are delivered through authenticated owner-only download links with expiry metadata; ready emails no longer attach CSV files.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-26T18:23:39.515505Z"
+}

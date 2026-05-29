@@ -1,0 +1,8 @@
+{
+  "id": 5,
+  "type": "log",
+  "message": "GHST-11: Fixed test env gap. Root cause: Laravel's runningUnitTests() checks $app['env'] === 'testing', but .env file's APP_ENV=local overrides phpunit.xml. Fix: $app['env'] = 'testing' in createApplication() forces test mode in TestCase regardless of host env. Added defense-in-depth with .env.testing and force=true in phpunit.xml. All 6 tests pass in both Docker (PostgreSQL) and local (SQLite).",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-13T22:25:55.175127Z"
+}

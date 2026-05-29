@@ -1,0 +1,15 @@
+{
+  "id": 54,
+  "title": "Ensure user CSV exports are UTF-8 encoded",
+  "description": "",
+  "plan": "## Plan\n1. Inspect CSV generation/finalization and current tests. [done]\n2. Reproduce/identify encoding issue in generated file bytes. [done]\n3. Ensure final CSV is UTF-8 with spreadsheet-compatible encoding metadata/BOM if needed. [done]\n4. Add regression test for UTF-8 names/content. [done]\n5. Run focused tests, Pint, and build if frontend untouched not needed. [done]\n\n## Implementation Notes\n- Final user export CSV now writes a UTF-8 BOM before the header row so Excel/spreadsheet apps detect UTF-8 instead of local ANSI encodings.\n- Chunk files remain plain UTF-8 fragments; BOM is written only once in the final combined CSV.\n- Added a regression test with accented PT-BR values (`Administração`, `João Ação`, `não`) and asserted the file starts with UTF-8 BOM and passes `mb_check_encoding`.\n\n## Verification\n- `./vendor/bin/pint app/Jobs/FinalizeUserExport.php tests/Feature/UserExportTest.php`\n- `./bin/docker-test --filter UserExportTest`\n- `composer test`\n- `git diff --check`\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-54",
+  "legacy_id": "",
+  "created_at": "2026-05-26T18:00:07.715137Z",
+  "updated_at": "2026-05-26T18:23:39.510111Z"
+}

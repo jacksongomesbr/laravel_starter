@@ -1,0 +1,15 @@
+{
+  "id": 7,
+  "title": "Fix avatar dropdown in authenticated layout - Base UI error #31 on click",
+  "description": "",
+  "plan": "## Plan\n\n### Root Cause\nBase UI error #31: `Menu.Trigger` using `render` prop replaces the default `\u003cbutton\u003e` with the `\u003cAvatar\u003e` (a `\u003cdiv\u003e`). The `\u003cdiv\u003e` cannot serve as a proper menu trigger — it lacks the expected DOM structure, focusability, and event handling that Base UI's Menu expects.\n\n### Fix\nReplace:\n```jsx\n\u003cDropdownMenuTrigger render={\u003cAvatar size=\"sm\" /\u003e}\u003e\n  \u003cAvatarFallback\u003e...\u003c/AvatarFallback\u003e\n\u003c/DropdownMenuTrigger\u003e\n```\nWith:\n```jsx\n\u003cDropdownMenuTrigger\u003e\n  \u003cAvatar size=\"sm\"\u003e\n    \u003cAvatarFallback\u003e...\u003c/AvatarFallback\u003e\n  \u003c/Avatar\u003e\n\u003c/DropdownMenuTrigger\u003e\n```\nThis lets `DropdownMenuTrigger` render its default `\u003cbutton\u003e`, with the `Avatar` nested inside as the button's content.\n\n### Verification\n- npm build: success\n- Pint: passed\n- PHPUnit: 6/6 tests pass\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-7",
+  "legacy_id": "",
+  "created_at": "2026-05-13T04:27:19.665835Z",
+  "updated_at": "2026-05-14T18:00:57.890444Z"
+}

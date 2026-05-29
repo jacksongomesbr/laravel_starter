@@ -1,0 +1,15 @@
+{
+  "id": 36,
+  "title": "Isolate Docker test database lifecycle",
+  "description": "",
+  "plan": "## Plan\n\nFix Docker test isolation so tests cannot wipe the development database and the test database lifecycle is explicit.\n\n- Replace ad hoc `docker compose exec app php artisan test` usage with a safe script/Composer command that always runs tests in a dedicated test container environment.\n- Change `compose.test.yaml` so it defines an isolated PostgreSQL service for tests, using a separate project name/service, not the long-running development `pgsql` service.\n- Make the test app connect to that isolated service, execute PHPUnit, then remove the test app/database containers and volumes.\n- Guard against accidental unsafe test runs from the dev container by refusing to run tests unless the resolved database is `testing` or in-memory SQLite.\n- Verify by placing seed data in `laravel`, running the safe test command, confirming `laravel` remains unchanged, and confirming test containers/volumes are removed afterward.\n\n## Findings\n\n- `docker compose -f compose.yaml -f compose.test.yaml run --rm app --filter=users_show_route_is_not_registered` used `testing` and did not clear `laravel`, but reused the shared dev Postgres service.\n- `docker compose exec app php artisan test tests/Feature/UserRoutesTest.php` cleared the `laravel` users table before the guard was added.\n- `docker compose exec app ./vendor/bin/phpunit tests/Feature/UserRoutesTest.php` also cleared `laravel` before the guard was added.\n- Passing `-e APP_ENV=testing -e DB_DATABASE=testing` to `docker compose exec app ...` preserved `laravel`, proving the dev container environment was the immediate hazard.\n\n## Implementation Notes\n\nImplemented in `bin/docker-test`, `compose.test.yaml`, `composer.json`, `tests/TestCase.php`, `README.md`, and `AGENTS.md`.\n\n- `composer test` now runs `./bin/docker-test`.\n- `bin/docker-test` runs a separate Docker Compose project named `laravel_starter_test`, starts an isolated PostgreSQL service, runs tests, and always calls `down -v --remove-orphans` on exit.\n- `compose.test.yaml` is now independent from the dev compose file and no longer starts/reuses the long-running dev `pgsql` service.\n- `tests/TestCase.php` refuses to run if the resolved database is anything other than `testing` or in-memory SQLite.\n- Verified `composer test` passes with 10 tests / 31 assertions, `laravel` retained 1 seeded user before and after, and no `laravel_starter_test` containers, volumes, or networks remained.\n- Verified unsafe `docker compose exec app php artisan test tests/Feature/UserRoutesTest.php` now fails early with the database safety error and leaves `laravel` unchanged.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-36",
+  "legacy_id": "",
+  "created_at": "2026-05-22T19:03:44.480264Z",
+  "updated_at": "2026-05-22T19:21:50.759552Z"
+}

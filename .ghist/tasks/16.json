@@ -1,0 +1,15 @@
+{
+  "id": 16,
+  "title": "Switch to Laravel built-in notifications + notify admins on new user",
+  "description": "",
+  "plan": "## Implementation Notes\n\n### Changed from custom to Laravel's built-in notification system\n\n**Database**:\n- Dropped old `notifications` table (user_id FK, title, contents_raw, contents_rendered, etc.)\n- Created Laravel-standard `notifications` table (UUID id, type, polymorphic notifiable_type/notifiable_id, data JSON, read_at)\n- Added `is_admin` boolean to `users` table\n\n**Notification Class** (`app/Notifications/NewUserRegistered.php`):\n- Implements `ShouldBroadcast` for real-time WebSocket delivery\n- Channels: `database` + `broadcast`\n- `toArray()` / `toBroadcast()` return structured data: title, body, link, icon\n\n**Targeting**:\n- Listener now iterates `User::where('is_admin', true)-\u003eget()` and calls `$admin-\u003enotify()`\n- No longer notifies the newly created user\n\n**Removed Files**:\n- `app/Models/Notification.php`\n- `app/Actions/CreateNotification.php`\n- `app/Events/NotificationCreated.php`\n- `database/factories/NotificationFactory.php`\n- `app/Models/User.php` — removed custom `notifications()` relation (uses Laravel's `Notifiable` trait instead)\n\n**Controller** (`NotificationController`):\n- Uses `$user-\u003enotifications()` (Laravel's polymorphic relation)\n- `markAsRead()` uses `$notification-\u003emarkAsRead()` (Laravel method)\n- `markAllAsRead()` uses `$user-\u003eunreadNotifications-\u003emarkAsRead()`\n- Route parameters changed from `{notification}` to `{id}` (UUID)\n\n**Middleware** (`HandleInertiaRequests`):\n- `unread_count` uses `$user-\u003eunreadNotifications()-\u003ecount()`\n\n**Frontend** (data structure change):\n- `notification.title` → `notification.data.title`\n- `notification.contents_rendered` → `notification.data.body`\n- `notification.notification_link` → `notification.data.link`\n- `notification.notification_icon` → `notification.data.icon`\n- Echo event: `.notification.created` → `.NewUserRegistered`\n\n**Seeder**: Made idempotent with `firstOrCreate` + transaction\n\n### Verification\n- Pint: passed\n- npm build: succeeded\n- composer test: 6/6 passed (17 assertions)\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-16",
+  "legacy_id": "",
+  "created_at": "2026-05-14T18:50:13.66197Z",
+  "updated_at": "2026-05-14T19:02:25.226524Z"
+}

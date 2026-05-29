@@ -1,0 +1,15 @@
+{
+  "id": 37,
+  "title": "Translate UI and surfaced backend messages to pt-BR",
+  "description": "",
+  "plan": "Plan:\n1. Done: found user-facing English strings in React pages/components and Laravel surfaced messages.\n2. Done: set Laravel locale/fallback to pt_BR and added pt_BR auth/validation/password/pagination language files.\n3. In progress: translating remaining UI strings without changing behavior.\n4. Pending: run focused build/checks and browser spot-check login/users/export/logout.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-37",
+  "legacy_id": "",
+  "created_at": "2026-05-24T04:58:40.534011Z",
+  "updated_at": "2026-05-25T20:38:45.250941Z"
+}

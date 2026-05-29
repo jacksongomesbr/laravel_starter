@@ -1,0 +1,8 @@
+{
+  "id": 11,
+  "type": "log",
+  "message": "GHST-17: Users menu restricted to admins. Created AdminMiddleware (checks is_admin, aborts 403). Applied to /users resource routes. Sidebar filters Users nav item via user.is_admin. Non-admins see only Dashboard.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-14T19:33:08.548525Z"
+}

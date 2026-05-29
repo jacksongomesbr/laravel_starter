@@ -1,0 +1,8 @@
+{
+  "id": 66,
+  "type": "log",
+  "message": "Implemented GHST-53: notification type filters and summary metrics are now role-aware; non-admin notification queries exclude privileged user/export events across page, dropdown, read actions, and unread counts.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-25T20:22:28.243528Z"
+}

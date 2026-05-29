@@ -1,0 +1,15 @@
+{
+  "id": 10,
+  "title": "Add UserProfile model with 1:1 relation, move email from User, update auth flow, add profile edit screen",
+  "description": "",
+  "plan": "## Goal\n\nExtract email/personal data from the `User` model into a new 1:1 `UserProfile` model, update authentication to use `User.name` as the login identifier (initially set to email), and add a profile edit screen.\n\n## Design Decisions\n\n| Decision | Choice |\n|----------|--------|\n| Login field | `User.name` (account name, set to email initially) |\n| `email_verified_at` | Moved to UserProfile only |\n| Login form label | \"Account name\" |\n| Naming collision | `UserProfile.name` → `display_name` |\n| Migration strategy | Fresh schema with `dropUnique` for SQLite compatibility |\n\n## Implementation Notes\n\n### Schema (verified)\n- **users**: `id`, `name`, `password`, `remember_token`, `created_at`, `updated_at`\n- **user_profiles**: `id` (PK+FK→users.id, cascade delete), `display_name`, `identification_document`, `email` (unique), `phone_number`, `avatar_url`, `email_verified_at`, `phone_number_verified_at`, `created_at`, `updated_at`\n\n### Files Changed\n- **New**: `UserProfile` model, `UserProfileFactory`, `UserProfileController`, `UpdateUserProfileRequest`, `Pages/Profile/Edit.jsx`, 2 migrations\n- **Modified**: `User` model (removed email/email_verified_at, added `HasOne userProfile`), `UserFactory`, `DatabaseSeeder`, `AuthenticateController`, `LoginRequest`, `Login.jsx`, `HandleInertiaRequests`, `StoreUserRequest`, `UpdateUserRequest`, `UserController`, `NavUser`, `app-sidebar`, `Users/Index.jsx`, `Users/Create.jsx`, `Users/Edit.jsx`, `LoginTest`, `routes/web.php`\n\n### Key Implementation Details\n- **PK-as-FK 1:1**: `user_profiles.id` is both PK and FK to `users.id`. Profile creation uses explicit id assignment (`$profile-\u003eid = $user-\u003eid`) since mass-assignment doesn't work for PKs.\n- **Auth**: `AuthenticateController` uses `Auth::attempt(['name' =\u003e ..., 'password' =\u003e ...])`. Login form field renamed from email to \"Account name\".\n- **Middleware**: `HandleInertiaRequests` eager-loads `userProfile` on every request via `$request-\u003euser()?-\u003eload('userProfile')`.\n- **NavUser**: Reads `user.user_profile.display_name` and `user.user_profile.email`, computes initials from display_name, added \"Profile\" link in dropdown.\n- **SQLite**: Drop migration includes `$table-\u003edropUnique('users_email_unique')` before `dropColumn` since SQLite requires explicit index drops.\n\n### Verification\n- `php artisan migrate:fresh --seed` ✓ (5 migrations, seeded)\n- `./vendor/bin/pint` ✓\n- `npm run build` ✓\n- `composer test` ✓ (6 tests, 17 assertions)\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-10",
+  "legacy_id": "",
+  "created_at": "2026-05-13T17:57:28.147107Z",
+  "updated_at": "2026-05-13T18:13:55.684072Z"
+}

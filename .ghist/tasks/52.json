@@ -1,0 +1,15 @@
+{
+  "id": 52,
+  "title": "Pending registration email correction and admin setup-link tools",
+  "description": "",
+  "plan": "## Plan\n1. Add session-bound pending registration email correction endpoint and UI. - done\n2. Make registration step 2 single-column, one input per row. - done\n3. Add admin-visible pending setup status and resend setup link action on user edit. - done\n4. Add focused tests for email correction and admin resend action. - done\n5. Run Pint, focused tests, full tests, frontend build, diff check, and Browser verification. - done\n\n## Implementation Notes\n- Added a shared PasswordSetupLinkService so public registration and admin resend use the same token/email flow.\n- Added POST /register/email for correcting a pending registration email only when the same browser session still has the pending registration id.\n- Updated Register confirmation UI with “Informei o email errado”, correction input, and resend after correction.\n- Changed registration step 2 layout to one input per row.\n- Added admin pending-password setup visibility on Users/Edit, including a “Cadastro pendente” badge, explanatory copy, editable email guidance, and resend setup-link action.\n- Admin manual password changes now clear password_setup_required and set password_changed_at.\n- Added tests for same-session email correction, correction without session forbidden, pending-account attack with different email, admin setup-link resend, and admin password change clearing pending state.\n- Verification passed: Pint, RegisterTest, UserRoutesTest, composer test, npm run build, git diff --check, and Browser checks for registration correction flow plus admin pending setup tools.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-52",
+  "legacy_id": "",
+  "created_at": "2026-05-25T20:05:00.817917Z",
+  "updated_at": "2026-05-25T20:38:56.025608Z"
+}

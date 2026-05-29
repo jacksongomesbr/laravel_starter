@@ -1,0 +1,8 @@
+{
+  "id": 79,
+  "type": "log",
+  "message": "GHST-63 fixed CSV round-trip compatibility: user import now accepts localized headers produced by user export and ignores export-only columns.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-27T14:01:28.522823Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": 30,
+  "title": "Improve Docker structure and production safety",
+  "description": "",
+  "plan": "# Plan\n\n1. Harden Docker entrypoint environment generation, APP_KEY handling, and database waiting. Completed.\n2. Add app container healthchecks for dev and production compose files. Completed.\n3. Make production route caching safe by removing the closure home route. Completed.\n4. Make Docker asset dependency installation deterministic and reduce Docker build context noise. Completed.\n5. Verify compose config, build, tests, and route cache behavior. Completed.\n\n## Implementation Notes\n\n- Reworked `docker/entrypoint.sh` to quote generated `.env` values, skip PostgreSQL waits for non-PostgreSQL connections, cap DB waits with `DB_WAIT_TIMEOUT`, and fail fast in production when `APP_KEY` is missing.\n- Added Dockerfile, dev compose, and production compose healthchecks for the app; production compose now waits for Redis health and defaults `RUN_MIGRATIONS=false` / `RUN_SEEDERS=false`.\n- Replaced the closure home route with `HomeController` so `php artisan route:cache` works in production.\n- Switched Docker asset install from `npm install` to lockfile-backed `npm ci`, synchronized `package-lock.json` with Docker's Node 22/npm 10 runtime, and added a stable `package.json` name.\n- Reduced Docker build context noise with `.dockerignore` additions and made Xdebug install pinned/retryable after a partial PECL download broke the first dev image build.\n- Verified `docker compose build app`, `docker compose -f compose.prod.yaml build app`, compose config rendering, `sh -n docker/entrypoint.sh`, production missing-APP_KEY failure, route cache/clear, `npm run build`, `./vendor/bin/pint --test`, `composer test`, and `git diff --check`.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-30",
+  "legacy_id": "",
+  "created_at": "2026-05-18T11:20:29.58972Z",
+  "updated_at": "2026-05-24T04:56:10.559166Z"
+}

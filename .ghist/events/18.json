@@ -1,0 +1,8 @@
+{
+  "id": 18,
+  "type": "log",
+  "message": "GHST-24 implemented admin users CSV export by email using Laravel Bus batches, queued jobs, mailables, and notifications; build and tests passed.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-17T02:22:28.482519Z"
+}

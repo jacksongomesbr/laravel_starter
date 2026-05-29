@@ -1,0 +1,8 @@
+{
+  "id": 75,
+  "type": "log",
+  "message": "Implemented GHST-61: added read-only admin user detail page, active/inactive account state, quick user actions, and routed creation/notifications to user observation before editing.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-26T20:01:32.371254Z"
+}

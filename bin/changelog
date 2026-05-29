@@ -1,0 +1,114 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Update CHANGELOG.md from git commit history between tags.
+ *
+ * Usage:
+ *   php bin/changelog <version>              Insert new version section from commits since last tag
+ *   php bin/changelog <version> --dry-run    Preview without writing
+ */
+
+$version = $argv[1] ?? null;
+$dryRun = in_array('--dry-run', $argv);
+
+if (! $version) {
+    fwrite(STDERR, "Usage: php bin/changelog <version> [--dry-run]\n");
+    exit(1);
+}
+
+$changelogPath = __DIR__.'/../CHANGELOG.md';
+
+if (! file_exists($changelogPath)) {
+    fwrite(STDERR, "CHANGELOG.md not found at $changelogPath\n");
+    exit(1);
+}
+
+// Derive GitHub repo slug from git remote
+$remoteUrl = trim(shell_exec('git remote get-url origin 2>/dev/null') ?? '');
+$repoSlug = null;
+if (preg_match('#github\.com[:/](.+?/[^/]+?)(?:\.git)?$#', $remoteUrl, $m)) {
+    $repoSlug = $m[1];
+}
+if (! $repoSlug) {
+    fwrite(STDERR, "Warning: could not determine GitHub repo from remote URL '$remoteUrl'. Commit links will be omitted.\n");
+}
+
+$prevTag = trim(shell_exec('git describe --tags --abbrev=0 2>/dev/null') ?? '');
+$logRange = $prevTag ? "$prevTag..HEAD" : 'HEAD';
+$date = date('Y-m-d');
+
+// Get commits
+$commits = [];
+$output = [];
+exec("git log $logRange --format='%h|||%s' --no-merges 2>/dev/null", $output);
+
+foreach ($output as $line) {
+    if (str_contains($line, '|||')) {
+        [$hash, $subject] = explode('|||', $line, 2);
+        $commits[] = ['hash' => $hash, 'subject' => $subject];
+    }
+}
+
+if (empty($commits)) {
+    echo "No commits since " . ($prevTag ?: 'beginning') . ".\n";
+    exit(0);
+}
+
+// Classify commits
+$added = [];
+$changed = [];
+$fixed = [];
+
+foreach ($commits as $commit) {
+    $s = $commit['subject'];
+    $entry = "- {$s} ([{$commit['hash']}])";
+
+    if (stripos($s, 'fix') === 0 || stripos($s, 'fix:') === 0) {
+        $fixed[] = $entry;
+    } elseif (stripos($s, 'add') === 0 || stripos($s, 'add:') === 0 || stripos($s, 'feat') === 0) {
+        $added[] = $entry;
+    } elseif (stripos($s, 'update') === 0 || stripos($s, 'change') === 0 || stripos($s, 'move') === 0 || stripos($s, 'switch') === 0) {
+        $changed[] = $entry;
+    } else {
+        $added[] = $entry;
+    }
+}
+
+// Build new section
+$section = "## [$version] - $date\n\n";
+
+foreach (['Added' => $added, 'Changed' => $changed, 'Fixed' => $fixed] as $category => $items) {
+    if (! empty($items)) {
+        $section .= "### $category\n\n";
+        foreach ($items as $item) {
+            $section .= "$item\n";
+        }
+        $section .= "\n";
+    }
+}
+
+// Build reference links
+$links = '';
+foreach ($commits as $commit) {
+    if ($repoSlug) {
+        $links .= "[{$commit['hash']}]: https://github.com/{$repoSlug}/commit/{$commit['hash']}\n";
+    }
+}
+
+$content = file_get_contents($changelogPath);
+$content = preg_replace(
+    '/## \[Unreleased\].*?\n## /s',
+    "## [Unreleased]\n\n$section## ",
+    $content,
+    1
+);
+$content = rtrim($content)."\n\n$links\n";
+
+if ($dryRun) {
+    echo $section;
+    echo $links;
+} else {
+    file_put_contents($changelogPath, $content);
+    echo "Updated CHANGELOG.md with [$version] - $date\n";
+}

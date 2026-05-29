@@ -1,0 +1,18 @@
+{
+    "recommendations": [
+        // PHP
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        // Frontend
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        // Laravel / Blade
+        "shufo.vscode-blade-formatter",
+        "amiralizadeh9480.laravel-extra-intellisense",
+        // Docker
+        "ms-azuretools.vscode-docker",
+        // General
+        "editorconfig.editorconfig"
+    ]
+}

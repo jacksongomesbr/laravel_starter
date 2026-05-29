@@ -1,0 +1,15 @@
+{
+  "id": 20,
+  "title": "Create user self-registration page with link from login",
+  "description": "",
+  "plan": "### Plan\n\n**Backend**\n- `RegisterRequest` — validates name, display_name, email (unique:user_profiles,email)\n- `RegisterController` — `create()` renders form, `store()` creates user + profile with auto-generated password\n- Route `GET /register` + `POST /register` under guest middleware\n\n**Frontend**\n- `Pages/Auth/Register.jsx` — form with name, display_name, email\n- `Pages/Auth/Login.jsx` — add link \"Don't have an account? Register\" below the form\n\n**Auto-generated password** — user logs in with what? We need to either:\n- Let the user set their own password during registration\n- Or auto-generate and show it after registration\n\nLet's add a password field to the registration form too — otherwise the user can't log in.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-20",
+  "legacy_id": "",
+  "created_at": "2026-05-15T02:57:39.725153Z",
+  "updated_at": "2026-05-15T03:01:10.939792Z"
+}

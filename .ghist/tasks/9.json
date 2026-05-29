@@ -1,0 +1,15 @@
+{
+  "id": 9,
+  "title": "Update authenticated layout to sidebar-08 inset sidebar with secondary navigation",
+  "description": "",
+  "plan": "## Goal\n\nReplace the current `collapsible=\"icon\"` sidebar in `AuthenticatedLayout.jsx` with the **sidebar-08** pattern: an inset sidebar with secondary navigation, moving the user avatar into the sidebar footer and adjusting breadcrumb/header styling accordingly.\n\n## Implementation Notes\n\n### Files Changed\n\n- **Created**: `resources/js/components/nav-main.tsx` — collapsible nav with sub-item support, uses `\u003ca\u003e` for Inertia link interception\n- **Created**: `resources/js/components/nav-projects.tsx` — projects section with dropdown menu, hidden in icon mode\n- **Created**: `resources/js/components/nav-secondary.tsx` — secondary nav items (Support, Feedback)\n- **Created**: `resources/js/components/nav-user.tsx` — user avatar dropdown in sidebar footer with logout via `router.post()`\n- **Rewritten**: `resources/js/components/app-sidebar.tsx` — uses `Sidebar variant=\"inset\" collapsible=\"icon\"`, wires real data from `usePage().props`, constructs nav items from actual routes\n- **Rewritten**: `resources/js/Layouts/AuthenticatedLayout.jsx` — horizontal layout: `AppSidebar` + `SidebarInset` with dynamic breadcrumb Header; avatar removed from header (moved to sidebar footer)\n- **Updated** (by shadcn): `separator.tsx`, `tooltip.tsx`, `collapsible.tsx`\n- **Deleted**: `resources/js/pages/dashboard.tsx` (demo page)\n\n### Key Decisions\n\n- **Inertia routing**: Kept `\u003ca href\u003e` tags throughout nav components — Inertia intercepts link clicks automatically, no need for explicit `router.visit()` or `\u003cLink\u003e` components except for the sidebar header brand click\n- **Breadcrumb**: Now dynamically builds from URL path segments (e.g., `/users/create` → Dashboard \u003e Users \u003e Create)\n- **NavUser empty state**: Sidebar footer only renders `NavUser` when `user` exists (authenticated)\n- **NavProjects**: Passed empty array `[]` — component handles empty state gracefully, ready for real data\n- **Inset variant**: `variant=\"inset\"` on Sidebar gives the floating/rounded sidebar effect with `SidebarInset` getting the rounded container styling automatically\n\n### Verification\n\n- `npm run build` — ✓ (0 errors)\n- `./vendor/bin/pint` — ✓ passed\n- `composer test` — ✓ 6 tests, 17 assertions passed\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-9",
+  "legacy_id": "",
+  "created_at": "2026-05-13T13:13:14.523218Z",
+  "updated_at": "2026-05-13T13:22:42.122574Z"
+}

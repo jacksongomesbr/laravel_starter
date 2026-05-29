@@ -1,0 +1,15 @@
+{
+  "id": 61,
+  "title": "Add admin user detail page and account quick actions",
+  "description": "",
+  "plan": "## Plan\n1. Add `is_active` user state for enable/disable flows. [done]\n2. Add admin readonly user show route/page with profile, account, password/setup, audit fields. [done]\n3. Add quick actions: edit, enable/disable, resend setup link when pending. [done]\n4. Update create redirect and new-user notifications to user show page. [done]\n5. Update list row links/actions to use show as primary, edit as secondary. [done]\n6. Update tests for show route, create redirect, actions, notification link, inactive login. [done]\n7. Run migrations locally, Pint, focused/full tests, build, Browser check. [done]\n\n## Implementation Notes\n- Added `users.is_active` with model cast/fillable and login blocking for inactive accounts.\n- Added `Users/Show` read-only admin page with summary, profile/contact details, audit fields, generated password modal, edit link, status toggle, and pending password setup resend.\n- User creation now redirects to `users.show`; generated passwords are still shown once there.\n- New-user notifications now link to the user detail page for both database and broadcast payloads.\n- User list now treats the detail page as the primary destination while keeping edit/delete actions available.\n- `sendPasswordSetupLink` redirects back to the detail page so quick actions keep context.\n- Local dev DB migration applied with `php artisan migrate --force` in Docker.\n\n## Verification\n- `./vendor/bin/pint app/Http/Controllers/Auth/AuthenticateController.php app/Http/Controllers/UserController.php app/Models/User.php app/Notifications/NewUserRegistered.php tests/Feature/UserRoutesTest.php database/migrations/2026_05_26_010000_add_is_active_to_users_table.php`\n- `./bin/docker-test --filter UserRoutesTest`\n- `./bin/docker-test --filter LoginTest`\n- `composer test`\n- `npm run build`\n- `git diff --check`\n- Browser: opened `/users/{id}` from list; page showed read-only data, edit action, status action, no inputs.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-61",
+  "legacy_id": "",
+  "created_at": "2026-05-26T19:54:11.695313Z",
+  "updated_at": "2026-05-26T20:01:32.365709Z"
+}

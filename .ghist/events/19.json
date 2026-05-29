@@ -1,0 +1,8 @@
+{
+  "id": 19,
+  "type": "log",
+  "message": "Fixed login issue caused by docker test runner leaving dev .env on DB_DATABASE=testing; compose now uses COMPOSE_* dev defaults and docker-test uses compose.test.yaml; reseeded test@example.com as admin.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-17T02:26:27.702371Z"
+}

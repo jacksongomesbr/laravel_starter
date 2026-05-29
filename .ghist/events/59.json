@@ -1,0 +1,8 @@
+{
+  "id": 59,
+  "type": "log",
+  "message": "Standardized Notifications page subtitle to match Users admin header scale: max-w-2xl, text-sm, leading-6.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-25T03:20:10.264303Z"
+}

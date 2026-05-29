@@ -1,0 +1,15 @@
+{
+  "id": 38,
+  "title": "Fix Users page accessibility audit findings",
+  "description": "",
+  "plan": "Plan:\n1. Done: added an accessible label to the Users search field.\n2. Done: made compact/icon action targets meet 44x44 where practical on the Users page and surrounding nav.\n3. Done: removed duplicate main landmark from authenticated layout and labeled the remaining main content.\n4. Done: localized the sidebar trigger/rail accessible names and distinguished duplicate history button labels.\n5. Done: npm run build passed; git diff --check passed. In-app browser could not re-audit /users because current session is logged out and the browser input path is blocked by the virtual clipboard issue.\n\n## Implementation Notes\n- Added sr-only label for Users search input tied to users-search.\n- Changed SidebarInset from main to div so AuthenticatedLayout exposes one labeled main landmark.\n- Increased audited compact/icon controls to 44px hit targets with size-11/min-h-11 classes.\n- Replaced duplicate generic history labels with export-history and request-specific labels.\n- Localized sidebar trigger/rail and sheet close accessible names.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-38",
+  "legacy_id": "",
+  "created_at": "2026-05-24T11:16:28.112361Z",
+  "updated_at": "2026-05-25T20:38:45.958357Z"
+}

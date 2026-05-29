@@ -1,0 +1,15 @@
+{
+  "id": 28,
+  "title": "Improve auth entry UX",
+  "description": "",
+  "plan": "# Plan\n\n1. Replace plain centered auth cards with a reusable split auth layout. - done\n2. Add clearer onboarding copy, feature reassurance, and stronger form hierarchy. - done\n3. Preserve existing form behavior and validation display. - done\n4. Verify with frontend build. - done\n\n## Implementation Notes\n\n- Added `resources/js/Layouts/AuthLayout.jsx` as a shared split-panel auth shell.\n- Updated Login and Register to use stronger hierarchy, clearer labels, helper copy, processing button states, and consistent footer links.\n- Preserved existing Inertia form submissions and validation rendering.\n- Verified with `npm run build`, `git diff --check`, and `composer test`.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-28",
+  "legacy_id": "",
+  "created_at": "2026-05-18T04:12:11.548018Z",
+  "updated_at": "2026-05-24T04:56:10.535503Z"
+}

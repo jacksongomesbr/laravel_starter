@@ -1,0 +1,15 @@
+{
+  "id": 62,
+  "title": "Expand user CSV export fields for current schema",
+  "description": "",
+  "plan": "## Plan\n- [x] Review current CSV headers/rows against User/UserProfile/UserExport schema.\n- [x] Add important readonly/admin fields to the CSV while keeping UTF-8 BOM behavior.\n- [x] Update focused export tests and docs for the expanded CSV contract.\n- [x] Run formatter, targeted export tests, and full test suite.\n\n## Implementation Notes\n- Expanded the user CSV to include profile contact fields, account active status, pending password setup state, verification timestamps, password change timestamp, and user/profile audit timestamps.\n- Added datetime casts for UserProfile verification timestamps so exported values serialize consistently as UTC ISO strings.\n- Kept the UTF-8 BOM and added test coverage for the expanded header and representative row data.\n- Verification: ./vendor/bin/pint on changed PHP files; composer test -- --filter=UserExportTest passed with 7 tests and 44 assertions; composer test passed with 35 tests and 213 assertions.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-62",
+  "legacy_id": "",
+  "created_at": "2026-05-27T04:35:42.955185Z",
+  "updated_at": "2026-05-28T02:35:02.162396Z"
+}

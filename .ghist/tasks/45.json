@@ -1,0 +1,15 @@
+{
+  "id": 45,
+  "title": "Improve notifications inbox UX",
+  "description": "",
+  "plan": "## UX Findings\n\n- The previous table overflowed horizontally at the Browser viewport, hiding the status/action area.\n- Notification body text was truncated, which made event details hard to understand.\n- The page had no summary or filtering for unread/read, user events, export events, or failures.\n- Mark-all was always prominent even when there were no unread notifications.\n- Read and unread notifications needed clearer hierarchy.\n\n## Plan\n\n1. Add notification summary data server-side: unread/read counts and type counts. - done\n2. Replace the wide table with a responsive inbox-style list that shows full message content, timestamp, status, type, and action. - done\n3. Add status/type filters using query parameters and preserve pagination. - done\n4. Disable/soften mark-all when there are no unread notifications. - done\n5. Build and verify the notifications page in the in-app Browser. - done\n\n## Implementation Notes\n\n- NotificationController now supports status/type filters and returns summary counts.\n- Notifications page now uses responsive inbox cards with full body text, type/status badges, destination actions, and summary/filter controls.\n- Fixed notification route order so /notifications/read-all is matched before /notifications/{id}/read.\n- Updated the stale export notification test expectation from English singular copy to pt-BR singular copy.\n- Verified with Pint, npm run build, git diff --check, Browser layout/filter checks, and composer test.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-45",
+  "legacy_id": "",
+  "created_at": "2026-05-24T19:16:39.268711Z",
+  "updated_at": "2026-05-25T20:38:51.00387Z"
+}

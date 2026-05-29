@@ -1,0 +1,8 @@
+{
+  "id": 21,
+  "type": "log",
+  "message": "Fixed recurring dev login failure by reseeding the idempotent test admin and enabling RUN_SEEDERS for Docker dev startup so test@example.com/password remains available after container rebuilds.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-17T02:40:34.863592Z"
+}

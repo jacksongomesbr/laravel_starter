@@ -1,0 +1,15 @@
+{
+  "id": 49,
+  "title": "Align user create page with user edit layout",
+  "description": "",
+  "plan": "## Plan\n1. Compare Users/Create and Users/Edit field structure. - done\n2. Update Users/Create to use the same two-card layout: user details and password/access settings. - done\n3. Keep create-only behavior for generated password while preserving validation fields. - done\n4. Run frontend build, diff check, and browser verification. - done\n\n## Implementation Notes\n- Updated Users/Create to match the Users/Edit page layout with a two-column form: user/profile details and password/access settings.\n- Kept the create-only generated password checkbox, moved it into the password/access card, and added explanatory helper text.\n- Kept admin access in the same right-side card so credentials and privileges are grouped together.\n- Verification passed: npm run build, git diff --check, and in-app Browser DOM verification on /users/create.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-49",
+  "legacy_id": "",
+  "created_at": "2026-05-25T19:06:25.221157Z",
+  "updated_at": "2026-05-25T20:38:53.808427Z"
+}

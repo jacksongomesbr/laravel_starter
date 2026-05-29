@@ -1,0 +1,15 @@
+{
+  "id": 57,
+  "title": "Prevent page content from scrolling behind sticky header",
+  "description": "",
+  "plan": "## Plan\n1. Convert desktop inset shell into clipped viewport-height layout. [done]\n2. Move scrolling to `main`, below header. [done]\n3. Keep header visible, rounded, opaque. [done]\n4. Build and Browser verify body no longer scrolls behind header. [done]\n\n## Implementation Notes\n- Desktop inset shell now uses viewport height, min-height reset, and overflow hidden.\n- `main` is the scroll container with `min-h-0` and `overflow-y-auto`, so content scrolls under the header boundary instead of behind the header.\n- Header keeps sticky/opaque/rounded behavior from GHST-56.\n- Browser check showed `windowScrollY: 0`, inset `overflow: hidden`, main `overflow-y: auto`, and header radius preserved.\n\n## Verification\n- `npm run build`\n- `git diff --check`\n- Browser check on `/users`: body did not scroll; inset clipped content; header remained rounded and fixed in shell.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-57",
+  "legacy_id": "",
+  "created_at": "2026-05-26T18:31:09.921089Z",
+  "updated_at": "2026-05-26T18:33:05.355633Z"
+}

@@ -1,0 +1,63 @@
+{
+    // PHP (Intelephense)
+    "intelephense.environment.phpVersion": "8.5",
+    "intelephense.files.exclude": [
+        "**/.git/**",
+        "**/node_modules/**",
+        "**/public/build/**",
+        "**/storage/**",
+        "**/bootstrap/cache/**"
+    ],
+
+    // Format on save
+    "editor.formatOnSave": true,
+    "[php]": {
+        "editor.defaultFormatter": "bmewburn.vscode-intelephense-client",
+        "editor.formatOnSave": false
+    },
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[javascriptreact]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[json]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[blade]": {
+        "editor.defaultFormatter": "shufo.vscode-blade-formatter"
+    },
+
+    // Tailwind: scan Blade and JSX files
+    "tailwindCSS.includeLanguages": {
+        "blade": "html",
+        "javascriptreact": "javascript"
+    },
+
+    // ESLint
+    "eslint.validate": [
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact"
+    ],
+
+    // Exclude generated/build directories from file explorer and search
+    "files.exclude": {
+        "**/node_modules": true,
+        "**/public/build": true,
+        "**/bootstrap/cache": true
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/public/build": true,
+        "**/storage/framework": true,
+        "**/vendor": true
+    }
+}

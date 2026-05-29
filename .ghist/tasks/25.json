@@ -1,0 +1,15 @@
+{
+  "id": 25,
+  "title": "Notify admins live when users CSV export completes",
+  "description": "",
+  "plan": "## Plan\n1. [done] Inspect the existing notification bell, broadcast notification classes, and export completion path.\n2. [done] Use Laravel Echo's built-in notification subscription so broadcast notifications from Laravel are received reliably.\n3. [done] Add a local UI event from the Users export progress poll so the bell opens when the visible export transitions to completed/failed.\n4. [done] Change Users page export UX to show only the current/active request inline and move export history into a drawer.\n5. [done] Run frontend build, backend tests, and sync TokenSave.\n\n## Implementation Notes\n- `NotificationBell.jsx` listens for Laravel Echo notification broadcasts and a local `notifications:open` browser event.\n- The local event is emitted by the Users page when an export transitions from `pending`/`processing`/`finalizing` into `completed` or `failed`, making the auto-open behavior reliable even when the visible progress poll notices completion before the websocket path does.\n- The bell refreshes immediately and again after a short delay before opening, covering the small race where the export status flips just before the database notification is visible.\n- The Users page now shows only the active export inline. Historical export requests moved into a right-side history sheet.\n- `UserExportController@index` now returns the latest 20 export records for the history sheet.\n- Verified with `npm run build`, Pint on `UserExportController`, and `composer test`.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-25",
+  "legacy_id": "",
+  "created_at": "2026-05-17T02:45:34.243741Z",
+  "updated_at": "2026-05-24T04:56:10.499045Z"
+}

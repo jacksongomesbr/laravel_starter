@@ -1,0 +1,8 @@
+{
+  "id": 73,
+  "type": "log",
+  "message": "Implemented GHST-59: header breadcrumbs now use pathname-only labels so pagination/filter query strings are not displayed.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-26T19:36:22.649819Z"
+}

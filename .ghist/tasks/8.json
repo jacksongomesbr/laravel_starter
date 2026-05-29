@@ -1,0 +1,15 @@
+{
+  "id": 8,
+  "title": "Implement user management CRUD with filters, pagination, list, create/edit, and delete from sidebar",
+  "description": "",
+  "plan": "## Plan: User Management CRUD\n\n### Backend\n1. `UserController` — resource controller (index, create, store, edit, update, destroy)\n2. `StoreUserRequest` — validates name, email (unique), password (confirmed)\n3. `UpdateUserRequest` — validates name, email (unique ignoring current), password (nullable, confirmed)\n4. `routes/web.php` — `Route::resource('users', UserController::class)` under auth middleware\n\n### Frontend\n5. `Users/Index.jsx` — table with search filter, pagination, delete with AlertDialog\n6. `Users/Create.jsx` — create user form with FieldGroup/Field/FieldLabel pattern\n7. `Users/Edit.jsx` — edit user form with pre-filled data, optional password change\n\n### Sidebar\n8. Add \"Users\" nav link with UsersIcon, active state via `url.startsWith('/users')`\n\n## Implementation Notes\n\n### Backend\n- `UserController` uses `-\u003epaginate(10)-\u003ewithQueryString()` for Inertia-preserved filters\n- Search filters by name OR email via query scope\n- Password hashing via `Hash::make()` on store/update\n- `update()` only hashes password if `$request-\u003efilled('password')`\n\n### Frontend\n- Installed shadcn `table`, `alert-dialog`, `badge` components\n- Index page: search input with icon, shadcn Table with Name/Email/Created/Actions columns, pagination with `router.visit()`, AlertDialog for delete confirmation\n- Create/Edit pages: Card-wrapped forms with FieldGroup/Field/FieldLabel/FieldError, back button\n- All pages use `layout = (page) =\u003e \u003cAuthenticatedLayout\u003e{page}\u003c/AuthenticatedLayout\u003e`\n- Flash success messages displayed at top of Index\n- Sidebar active state is now dynamic (`url === '/'` and `url.startsWith('/users')`)\n\n### Verification\n- npm build: success\n- Pint: passed\n- PHPUnit: 6/6 tests pass\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-8",
+  "legacy_id": "",
+  "created_at": "2026-05-13T04:41:41.760062Z",
+  "updated_at": "2026-05-14T18:00:57.900213Z"
+}

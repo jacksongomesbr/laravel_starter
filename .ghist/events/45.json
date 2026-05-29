@@ -1,0 +1,8 @@
+{
+  "id": 45,
+  "type": "log",
+  "message": "Adjusted GHST-40 header after feedback: restored a compact one-line breadcrumb next to the sidebar toggle, without the previous separate title stack or divider. Build and diff check passed.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-24T14:38:38.364079Z"
+}

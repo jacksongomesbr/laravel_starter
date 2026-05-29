@@ -1,0 +1,8 @@
+{
+  "id": 3,
+  "type": "log",
+  "message": "GHST-9: Updated AuthenticatedLayout to sidebar-08 inset sidebar pattern. Replaced inline collapsible=icon sidebar with variant=inset + secondary nav. Moved avatar from header to sidebar footer via NavUser. Added dynamic breadcrumb from URL segments. Build, pint, and PHPUnit all pass.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-13T13:22:19.585764Z"
+}

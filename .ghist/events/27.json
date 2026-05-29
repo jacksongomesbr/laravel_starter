@@ -1,0 +1,8 @@
+{
+  "id": 27,
+  "type": "log",
+  "message": "GHST-30 Docker hardening complete: entrypoint now production-safe for APP_KEY, bounded DB wait, app/Redis healthchecks, deterministic npm ci builds with Docker-synced lockfile, route cache-safe home controller, smaller build context, pinned/retryable Xdebug install; verified dev/prod builds and test suite.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-18T11:54:02.896773Z"
+}

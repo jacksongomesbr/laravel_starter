@@ -1,0 +1,15 @@
+{
+  "id": 32,
+  "title": "Document UX UI flows with Mermaid diagrams",
+  "description": "",
+  "plan": "## Plan\n- [x] Run session checks and TokenSave context for UX/UI flows.\n- [x] Inspect route, controller, and React page details for flow accuracy.\n- [x] Create independent technical Mermaid flow files under docs/flows/.\n- [x] Validate the technical markdown/Mermaid fences and review git status.\n- [x] Add simplified stakeholder Mermaid flow files under docs/flows/business/.\n- [x] Validate the simplified markdown/Mermaid fences and review git status.\n- [x] Log implementation notes.\n\n## Implementation Notes\n- Earlier work added seven independent technical Mermaid flow docs under docs/flows/.\n- Added seven simplified business/stakeholder Mermaid flow docs under docs/flows/business/:\n  - auth-session.md\n  - authenticated-navigation.md\n  - profile-settings.md\n  - admin-user-management.md\n  - user-csv-export.md\n  - notifications.md\n  - theme-preference.md\n- Each business file contains one focused Mermaid flowchart plus a short plain-language scope note.\n- Validated all seven business files have exactly one Mermaid block and balanced markdown fences.\n- Also checked the business files for common technical terms such as route/controller/HTTP/Redis/Horizon/localStorage.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-32",
+  "legacy_id": "",
+  "created_at": "2026-05-19T14:19:27.849251Z",
+  "updated_at": "2026-05-24T04:56:10.582711Z"
+}

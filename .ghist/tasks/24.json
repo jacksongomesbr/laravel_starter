@@ -1,0 +1,15 @@
+{
+  "id": 24,
+  "title": "Export users CSV by email with queued progress tracking",
+  "description": "",
+  "plan": "# Plan\n\n1. [done] Inspect existing Users, notification, mail, queue, route, and test conventions.\n2. [done] Implement export requests using Laravel queue primitives, especially Bus batches for progress/status tracking.\n3. [done] Add minimal export metadata storage that links the requester to Laravel's batch id and generated CSV path.\n4. [done] Add queued ShouldQueue jobs that generate the CSV, email it with a Laravel Mailable, and rely on Laravel failure handling.\n5. [done] Add database/broadcast notifications for success and failure using Laravel notifications.\n6. [done] Add admin routes/controller actions to create a batch-backed export request and fetch progress from Laravel's batch state.\n7. [done] Update the Users UI with a request-style export action and progress/history tracking, without blocking spinners.\n8. [done] Add focused feature tests for request creation and job behavior.\n9. [done] Run Pint and tests, then record implementation notes without closing the task.\n\n## Constraint\n\nUse Laravel built-in queue features for execution/progress. Do not create a custom queued job execution framework.\n\n## Implementation Notes\n\n- Added user_exports metadata table/model to link admin requests to Laravel Bus batch IDs and store final file/status metadata.\n- Added UserExportController with POST /users/exports to create a Laravel Bus batch of chunk jobs, and GET /users/exports to report progress via Bus::findBatch().\n- Added GenerateUserExportChunk, FinalizeUserExport, and MarkUserExportFailed queued jobs. Execution/progress is handled by Laravel queues and batches.\n- Added UserExportReady mailable with the generated CSV attached from storage.\n- Added UserExportCompleted and UserExportFailed database/broadcast notifications.\n- Updated the Users page with a non-blocking Export CSV request button and a polling progress/history panel.\n- Updated NotificationBell to refresh on the new export notification broadcasts and added the file-check icon mapping.\n- Added UserProfile HasFactory wiring so the existing UserProfileFactory can be used in tests.\n- Verified: npm build passed; composer test passed with 8 tests / 28 assertions; export routes are registered; dev container restored to APP_ENV=local and QUEUE_CONNECTION=redis; Horizon is running; migration is applied; tokensave sync completed.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-24",
+  "legacy_id": "",
+  "created_at": "2026-05-17T02:12:17.628993Z",
+  "updated_at": "2026-05-24T04:56:10.486313Z"
+}

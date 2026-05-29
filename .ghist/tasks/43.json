@@ -1,0 +1,15 @@
+{
+  "id": 43,
+  "title": "Improve profile section navigation state",
+  "description": "",
+  "plan": "## Plan\n\n1. Make the profile section rail reflect the current hash/visible section. - done\n2. Add accessible current-section semantics to the profile rail links. - done\n3. Add scroll offset for profile sections so hash navigation lands cleanly below the sticky header. - done\n4. Build and verify the hash navigation in the in-app Browser. - done\n\n## Implementation Notes\n\n- Added ProfileSectionNav with hash-aware and scroll-aware active section state.\n- Added aria-current=\"location\" to the active in-page section link.\n- Added scroll margins to profile sections and a post-render hash scroll so direct loads at #seguranca-da-conta land on the intended section.\n- Verified npm run build, git diff --check, direct Browser load at /profile#seguranca-da-conta, and Browser click back to #dados-pessoais.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-43",
+  "legacy_id": "",
+  "created_at": "2026-05-24T18:24:48.534503Z",
+  "updated_at": "2026-05-25T20:38:49.524668Z"
+}

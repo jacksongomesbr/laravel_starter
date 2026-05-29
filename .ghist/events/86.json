@@ -1,0 +1,8 @@
+{
+  "id": 86,
+  "type": "log",
+  "message": "Added explicit UserImportStatusChanged WebSocket event for import status UI; NotificationBell bridges it to page-local browser events so import badges update without polling or generic notification payload dependence.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-27T18:44:57.340188Z"
+}

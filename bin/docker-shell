@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+# Open an interactive shell inside the running app container.
+# Services must already be up (run ./bin/docker-dev or docker compose up -d first).
+#
+# Usage:
+#   ./bin/docker-shell          # opens sh
+#   ./bin/docker-shell bash     # opens bash if available
+#   ./bin/docker-shell php artisan tinker
+
+SHELL_CMD="${1:-sh}"
+shift 2>/dev/null || true
+
+exec docker compose exec app "$SHELL_CMD" "$@"

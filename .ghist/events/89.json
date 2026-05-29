@@ -1,0 +1,8 @@
+{
+  "id": 89,
+  "type": "log",
+  "message": "Fixed WebSocket import status refresh: Echo now reads runtime Pusher meta config including cluster, avoiding build-time VITE gaps and pusher-js cluster construction failure. Verified in-app browser updated import #15 without polling.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-27T23:24:52.664705Z"
+}

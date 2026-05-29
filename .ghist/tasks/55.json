@@ -1,0 +1,15 @@
+{
+  "id": 55,
+  "title": "Deliver user CSV exports through secure download links",
+  "description": "",
+  "plan": "## Plan\n1. Inspect current export schema, routes, mail, and UI history. [done]\n2. Add export metadata for file size/expiry and model casts/fillable. [done]\n3. Add authenticated secure download route with owner/admin checks and CSV UTF-8 headers. [done]\n4. Change ready email from attachment to download link. [done]\n5. Expose download URL/metadata in export history UI and notifications where useful. [done]\n6. Add regression tests for no attachment, secure download, expiry/missing-file behavior. [done]\n7. Run Pint, focused tests, full tests, build, migration, and Browser check. [done]\n\n## Implementation Notes\n- Added `file_size` and `expires_at` to `user_exports`; completed exports now retain local file metadata and expire after 7 days.\n- Added `GET /users/exports/{export}/download`, guarded by auth/admin middleware plus owner-only check, completed status check, expiry check, file existence check, and `text/csv; charset=UTF-8` download headers.\n- `UserExportReady` no longer attaches the CSV. Email now links to the authenticated download route.\n- Export history and latest export card now show download-oriented copy, expiry, and a native download link.\n- Export completion notifications now point to the download route and legacy notification copy is mapped away from the old email-attachment wording.\n- Local dev DB migration was applied with `php artisan migrate --force` inside Docker.\n\n## Verification\n- `./vendor/bin/pint app/Http/Controllers/UserExportController.php app/Jobs/FinalizeUserExport.php app/Mail/UserExportReady.php app/Models/UserExport.php app/Notifications/UserExportCompleted.php tests/Feature/UserExportTest.php database/migrations/2026_05_26_000000_add_delivery_metadata_to_user_exports_table.php`\n- `./bin/docker-test --filter UserExportTest`\n- `composer test`\n- `npm run build`\n- `git diff --check`\n- Browser: `/users` export panel shows download copy, generated a local export, and displayed `Baixar CSV` link with expiry metadata.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-55",
+  "legacy_id": "",
+  "created_at": "2026-05-26T18:14:25.716284Z",
+  "updated_at": "2026-05-26T18:23:39.509674Z"
+}

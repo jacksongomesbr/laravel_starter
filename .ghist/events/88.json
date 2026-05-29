@@ -1,0 +1,8 @@
+{
+  "id": 88,
+  "type": "log",
+  "message": "Adjusted Echo for pusher-js 8 private-channel auth: added channelAuthorization headers in addition to legacy auth after observed broadcasts reaching soketi but not the browser UI.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-27T23:00:58.434432Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": 14,
+  "title": "Fix Docker/local environment gaps: testing, database switching, migrations, CI support",
+  "description": "",
+  "plan": "## Implementation Notes\n\n### Fixes Applied\n\n**1. Auto-migrations in dev Docker** (`compose.yaml`):\n- `RUN_MIGRATIONS` default changed from `false` → `true`\n- Every `docker compose up` now auto-runs pending migrations\n\n**2. Docker test runner** (`compose.test.yaml`):\n- New compose override for CI/testing\n- Overrides app entrypoint to `php artisan test`\n- Uses `DB_DATABASE=testing` (separate DB, auto-created by pgsql init script)\n- Disables broadcasting, uses sync queue, array cache\n\n**3. `composer docker-test` \u0026 `composer docker-migrate`** (`composer.json`):\n- `docker-test`: `docker compose run --rm ... app php artisan test` with testing env overrides\n- `docker-migrate`: `docker compose run --rm ... app php artisan migrate --force`\n- Both use `docker compose run` (one-off containers, not persistent)\n\n**4. `.env.docker` reference file**:\n- Documents the effective Docker environment (not used by app, reference only)\n- Shows DB_HOST=pgsql, PUSHER_HOST=soketi, etc.\n\n**5. Entrypoint already handles test mode correctly**:\n- Skips caching when APP_ENV ≠ production\n- Regenerates .env when FORCE_ENV=true (compose default)\n- Migrations run before tests by default\n\n**6. AGENTS.md updated**:\n- Added `composer docker-test` and `composer docker-migrate` to Quick Reference\n- Added Docker section with environment switching table\n- Documented database flow (Local→SQLite, Docker dev→pgsql/laravel, Docker CI→pgsql/testing)\n\n### Verified\n\n| Check | Result |\n|-------|--------|\n| Pint | passed |\n| Local tests (SQLite) | 6/6 passed (17 assertions) |\n| Docker tests (PostgreSQL) | 6/6 passed (17 assertions, 0.93s) |\n| npm build | succeeded |\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-14",
+  "legacy_id": "",
+  "created_at": "2026-05-14T12:37:20.620411Z",
+  "updated_at": "2026-05-14T12:43:59.214537Z"
+}

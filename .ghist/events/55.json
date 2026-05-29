@@ -1,0 +1,8 @@
+{
+  "id": 55,
+  "type": "log",
+  "message": "Created GHST-46 to normalize frontend date display: backend timestamps remain UTC, UI formats them with the browser local timezone via a shared helper.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-25T02:37:40.43651Z"
+}

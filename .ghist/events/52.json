@@ -1,0 +1,8 @@
+{
+  "id": 52,
+  "type": "log",
+  "message": "Implemented GHST-44: global Sonner flash toasts now handle immediate success/error feedback; profile no longer has page-specific success UI; AGENTS.md records the feedback convention. Browser verified user creation and profile update toasts.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-24T18:43:01.658416Z"
+}

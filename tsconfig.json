@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./resources/js/*"]
+        },
+        "jsx": "react-jsx",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "target": "ESNext",
+        "allowJs": true,
+        "checkJs": false,
+        "noEmit": true,
+        "strict": true
+    },
+    "include": ["resources/js/**/*"]
+}

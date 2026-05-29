@@ -1,0 +1,8 @@
+{
+  "id": 7,
+  "type": "log",
+  "message": "GHST-13: Docker stack broadcasting fixed. Switched from reverb driver to pusher driver (soketi speaks Pusher protocol). Updated broadcasting.php, .env, .env.example, compose.yaml (added VITE_PUSHER_* vars, fixed PUSHER_HOST=soketi), compose.prod.yaml (added soketi service + PUSHER env vars), entrypoint.sh (added broadcast env vars to .env generator), echo.js (pusher broadcaster with window.location.hostname fallback). Pint/6 tests/build all pass.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-14T03:22:05.417595Z"
+}

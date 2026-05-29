@@ -1,0 +1,8 @@
+{
+  "id": 4,
+  "type": "log",
+  "message": "GHST-10: UserProfile model with 1:1 PK-as-FK relation. Moved email from User to UserProfile. Auth now uses User.name as login field. Added profile edit screen, dynamic NavUser, updated factories/seeder/tests. All migrations, pint, build, and 6 PHPUnit tests pass.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-13T18:13:35.05073Z"
+}

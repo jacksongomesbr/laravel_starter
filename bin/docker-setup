@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+# Bootstrap the project using only Docker — no host PHP, Composer, or Node required.
+#
+# Usage:
+#   ./bin/docker-setup
+#
+# What it does:
+#   1. Builds the development Docker image.
+#   2. Creates .env from .env.example if missing.
+#   3. Installs PHP dependencies (composer install) inside the container.
+#   4. Installs JS dependencies and builds frontend assets inside the container.
+#   5. Starts all Docker services and waits until healthy.
+#      The entrypoint runs migrations, seeders, and generates APP_KEY automatically.
+
+# 1. Build the dev image
+echo "Building development image..."
+docker compose build app
+
+# 2. Create .env if missing
+if [ ! -f .env ]; then
+    echo "Creating .env from .env.example..."
+    cp .env.example .env
+fi
+
+# 3. Install PHP dependencies
+echo "Installing PHP dependencies..."
+docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 -e RUN_MIGRATIONS=false -e RUN_SEEDERS=false app composer install --no-interaction --no-progress
+
+# 4. Install JS dependencies and build assets
+echo "Installing JS dependencies..."
+docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 -e RUN_MIGRATIONS=false -e RUN_SEEDERS=false app npm install --ignore-scripts
+echo "Building frontend assets..."
+docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 -e RUN_MIGRATIONS=false -e RUN_SEEDERS=false app npm run build
+
+# 5. Start all services (entrypoint handles key generation, migrations, and seeding)
+echo "Starting Docker services..."
+docker compose up -d --wait
+
+echo ""
+echo "Setup complete. Open http://localhost"
+echo "Default admin: test@example.com / password"

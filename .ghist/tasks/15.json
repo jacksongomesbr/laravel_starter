@@ -1,0 +1,15 @@
+{
+  "id": 15,
+  "title": "Unify dev environment: Docker-only workflow, remove SQLite local dev",
+  "description": "",
+  "plan": "## Implementation Notes\n\n### Removed SQLite entirely — Docker is the only dev environment now.\n\n### Changes\n\n**`.env.example`**:\n- `DB_CONNECTION`: sqlite → pgsql with Docker hostnames (pgsql:5432)\n- `PUSHER_HOST`: localhost → soketi (Docker internal)\n- `REDIS_HOST`: 127.0.0.1 → redis\n- `MAIL_HOST`: 127.0.0.1 → mailpit\n- Matches the precise Docker dev environment\n\n**`.env.testing`**: Removed (redundant — phpunit.xml + compose env provide test config)\n\n**`phpunit.xml`**:\n- `DB_CONNECTION`: sqlite → pgsql\n- `DB_DATABASE`: :memory: → testing (separate Docker DB)\n- Added DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD for PostgreSQL\n\n**`composer.json` scripts**:\n- `test`: delegates to `@docker-test` (runs in Docker against PostgreSQL testing DB)\n- `dev`: `php artisan serve` → `docker compose up` + `npm run dev`\n- `setup`: removed `@php artisan migrate --force` (Docker entrypoint handles it), added `docker compose up -d --wait`\n- `release`: `@php artisan test` → `@docker-test`\n- `post-create-project-cmd`: removed `database/database.sqlite` touch + `migrate --graceful`\n\n**`config/database.php`**: Default fallback sqlite → pgsql\n**`config/queue.php`**: Database queue fallback sqlite → pgsql\n**`database/database.sqlite`**: Removed\n\n**`AGENTS.md`**:\n- Stack: \"SQLite (local/dev)\" → \"PostgreSQL (dev via Docker)\"\n- Docker section: removed all SQLite/Local dev alternatives, Docker is the only path\n- Database Flow: only Docker dev + Docker CI\n- Migrations: removed SQLite-specific notes\n- Testing: PostgreSQL via Docker, `composer test` runs in Docker\n- Removed entire \"SQLite-Specific Gotchas\" section\n- Updated Quick Reference commands\n\n### Verification\n| Check | Result |\n|-------|--------|\n| Pint | passed |\n| npm build | succeeded |\n| composer test (Docker PostgreSQL) | 6/6 passed (17 assertions, 0.89s) |\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-15",
+  "legacy_id": "",
+  "created_at": "2026-05-14T12:47:55.712783Z",
+  "updated_at": "2026-05-14T13:04:13.347951Z"
+}

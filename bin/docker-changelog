@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# Run bin/changelog inside the running dev container.
+# Usage:
+#   ./bin/docker-changelog <version> [--dry-run]
+#
+# The dev container must already be running (composer dev / docker compose up).
+
+docker compose exec app php bin/changelog "$@"

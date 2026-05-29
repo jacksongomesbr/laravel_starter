@@ -1,0 +1,15 @@
+{
+  "id": 11,
+  "title": "Fix test environment gap between PostgreSQL dev and SQLite test setups",
+  "description": "",
+  "plan": "## Goal\n\nTests pass locally (SQLite) but fail inside Docker (PostgreSQL env) with 419 CSRF errors. Ensure consistent test behavior regardless of where `php artisan test` runs.\n\n## Root Cause\n\nLaravel's `PreventRequestForgery` middleware bypasses CSRF in tests via `runningUnitTests()`, which checks:\n```php\nreturn $this-\u003ebound('env') \u0026\u0026 $this['env'] === 'testing';\n```\nIn Docker, `.env` sets `APP_ENV=local` and Laravel's `.env` loader uses mutable mode, overwriting phpunit.xml's `APP_ENV=testing`. Result: `runningUnitTests()` → false → CSRF enforced → POST requests get 419.\n\n## Fix (3 layers)\n\n1. **`tests/TestCase.php`** — `createApplication()` sets `$app['env'] = 'testing'` after bootstrap, forcing test mode (primary fix)\n2. **`.env.testing`** — provides SQLite/array session defaults for test env (defense in depth)\n3. **`phpunit.xml`** — `force=\"true\"` on APP_ENV entry (defense in depth)\n\n## Verification\n\n- `docker compose exec app php artisan test` → 6/6 passed, 17 assertions ✓\n- `composer test` (local) → 6/6 passed, 17 assertions ✓\n- `./vendor/bin/pint` → passed ✓\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-11",
+  "legacy_id": "",
+  "created_at": "2026-05-13T22:11:59.660478Z",
+  "updated_at": "2026-05-13T22:26:05.151515Z"
+}

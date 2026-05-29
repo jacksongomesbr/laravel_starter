@@ -1,0 +1,15 @@
+{
+  "id": 53,
+  "title": "Restrict notification type filters by user role",
+  "description": "",
+  "plan": "## Plan\n1. Inspect notification controller filtering, summaries, frontend filters, and tests. [done]\n2. Move allowed type filters to backend based on user role. [done]\n3. Prevent non-admin query-string type filters from exposing privileged categories. [done]\n4. Update frontend to render only backend-provided type filters and summary categories. [done]\n5. Add focused tests for admin/non-admin behavior, then run verification and Browser check. [done]\n\n## Implementation Notes\n- `NotificationController` now derives allowed type filters by role and coerces disallowed query-string types back to `all`.\n- Non-admin notification queries exclude privileged notification classes across the full page, dropdown payload, mark-as-read actions, and unread count.\n- The notifications page receives backend-provided `typeFilters` and summary metrics; non-admin users no longer see the `Tipo` row or privileged summary categories.\n- Added focused feature coverage in `NotificationRoutesTest` for non-admin filtering, admin visibility, and unread-count isolation.\n- Browser check with a non-admin session confirmed `/notifications?type=users` does not render the `Tipo` row and shows only `Total`/`Não lidas` summary metrics.\n\n## Verification\n- `./vendor/bin/pint app/Http/Controllers/NotificationController.php tests/Feature/NotificationRoutesTest.php`\n- `./bin/docker-test --filter NotificationRoutesTest`\n- `npm run build`\n- `git diff --check`\n- `composer test`\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-53",
+  "legacy_id": "",
+  "created_at": "2026-05-25T20:15:31.636653Z",
+  "updated_at": "2026-05-25T20:38:56.683522Z"
+}

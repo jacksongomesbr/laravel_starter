@@ -1,0 +1,68 @@
+# Isolated Docker test runner.
+# Prefer:
+#   composer test
+# Or:
+#   ./bin/docker-test --filter=SomeTest
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: development
+        image: 'laravel_app:dev'
+        environment:
+            APP_NAME: Laravel
+            APP_ENV: testing
+            APP_DEBUG: 'true'
+            APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+            APP_URL: 'http://localhost'
+            DB_CONNECTION: pgsql
+            DB_HOST: pgsql
+            DB_PORT: '5432'
+            DB_DATABASE: testing
+            DB_USERNAME: sail
+            DB_PASSWORD: password
+            BROADCAST_CONNECTION: 'null'
+            CACHE_STORE: array
+            QUEUE_CONNECTION: sync
+            SESSION_DRIVER: array
+            MAIL_MAILER: array
+            FILESYSTEM_DISK: local
+            PULSE_ENABLED: 'false'
+            TELESCOPE_ENABLED: 'false'
+            NIGHTWATCH_ENABLED: 'false'
+            XDEBUG_MODE: 'off'
+        entrypoint: ['php', 'artisan', 'test']
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - laravel-test
+        depends_on:
+            pgsql:
+                condition: service_healthy
+
+    pgsql:
+        image: 'postgres:18-alpine'
+        environment:
+            PGPASSWORD: password
+            POSTGRES_DB: testing
+            POSTGRES_USER: sail
+            POSTGRES_PASSWORD: password
+        networks:
+            - laravel-test
+        healthcheck:
+            test:
+                - CMD
+                - pg_isready
+                - '-q'
+                - '-d'
+                - testing
+                - '-U'
+                - sail
+            interval: 2s
+            timeout: 5s
+            retries: 30
+
+networks:
+    laravel-test:
+        driver: bridge

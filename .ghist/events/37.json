@@ -1,0 +1,8 @@
+{
+  "id": 37,
+  "type": "log",
+  "message": "GHST-36 implemented: composer test now uses bin/docker-test with isolated compose project/Postgres and cleanup; TestCase blocks DB_DATABASE=laravel; composer test passed and dev DB remained intact.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-22T19:15:05.551661Z"
+}

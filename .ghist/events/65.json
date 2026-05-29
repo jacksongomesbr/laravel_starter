@@ -1,0 +1,8 @@
+{
+  "id": 65,
+  "type": "log",
+  "message": "Implemented GHST-52: pending registration email can be corrected only in the originating session; registration step 2 is single-column; admins can see pending setup state and resend setup links after correcting email.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-25T20:11:13.546524Z"
+}

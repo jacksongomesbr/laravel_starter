@@ -1,0 +1,8 @@
+{
+  "id": 23,
+  "type": "log",
+  "message": "GHST-25 follow-up: added a local notifications:open event from Users export polling and moved completed export history into a sheet so the Users page only shows the active export inline.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-17T03:01:35.301673Z"
+}

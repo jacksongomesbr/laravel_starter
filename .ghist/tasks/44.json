@@ -1,0 +1,15 @@
+{
+  "id": 44,
+  "title": "Standardize flash feedback with global toasts",
+  "description": "",
+  "plan": "## Plan\n\n1. Fix global flash toast handling so redirected Inertia actions consistently show success feedback. - done\n2. Remove profile-only success rendering so CRUD/profile feedback uses one shared pattern. - done\n3. Keep durable/background export completion in the notification bell and generated password as page-specific actionable content. - done\n4. Document the feedback convention in AGENTS.md so future work follows it. - done\n5. Build and verify user/profile feedback in the in-app Browser. - done\n\n## Implementation Notes\n\n- Standardized immediate action feedback on global Sonner flash toasts.\n- Fixed flash toast handling to listen to Inertia success events instead of finish events, because success carries page props.\n- Added flash.error to shared Inertia props so future redirect error toasts can use the same global path.\n- Removed the profile-specific success banner so profile updates use the same flash toast pattern as user CRUD.\n- Documented the convention in AGENTS.md: bell for durable background events, toasts for immediate confirmations, inline/modal for persistent actionable content such as generated passwords.\n- Verified npm run build, Pint on HandleInertiaRequests, git diff --check, Browser user creation toast, and Browser profile update toast.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-44",
+  "legacy_id": "",
+  "created_at": "2026-05-24T18:39:27.983586Z",
+  "updated_at": "2026-05-25T20:38:50.219118Z"
+}

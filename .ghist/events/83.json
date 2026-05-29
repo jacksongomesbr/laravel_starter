@@ -1,0 +1,8 @@
+{
+  "id": 83,
+  "type": "log",
+  "message": "Fixed import completion notification refresh: import page polling now dispatches notifications:refresh and NotificationBell updates unread count without opening the menu.",
+  "metadata": "{}",
+  "task_id": null,
+  "created_at": "2026-05-27T18:23:42.817096Z"
+}

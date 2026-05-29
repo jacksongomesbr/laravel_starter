@@ -1,0 +1,15 @@
+{
+  "id": 29,
+  "title": "Improve users management UX",
+  "description": "",
+  "plan": "# Plan\n\n1. Improve users page hierarchy with summary metrics and clearer primary actions. - done\n2. Make the user list more usable on mobile with card rows instead of horizontal-only table interaction. - done\n3. Improve export status/history presentation and empty states. - done\n4. Verify with frontend build. - done\n\n## Implementation Notes\n\n- Added a Users hero section with directory context, primary actions, visible user/admin metrics, and latest export status.\n- Converted mobile user browsing to card rows with role, profile, email, created date, edit, and delete actions; kept a desktop table for wider screens.\n- Improved search, empty state, and export status panel hierarchy.\n- Added Tailwind source directives for JSX/TS/TSX files so utility classes in current frontend files are included reliably.\n- Verified with `npm run build`, `git diff --check`, and `composer test`.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-29",
+  "legacy_id": "",
+  "created_at": "2026-05-18T04:12:14.529875Z",
+  "updated_at": "2026-05-24T04:56:10.547721Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": 59,
+  "title": "Strip query strings from header breadcrumbs",
+  "description": "",
+  "plan": "## Plan\n1. Parse breadcrumbs from pathname only, excluding query/hash. [done]\n2. Build and Browser verify `/notifications?page=1`. [done]\n3. Record notes. [done]\n\n## Implementation Notes\n- Breadcrumb generation now strips query strings and hash fragments before splitting the path.\n- `/notifications?page=1` keeps the URL state but displays `Painel \u003e Notificações`.\n\n## Verification\n- `npm run build`\n- `git diff --check`\n- Browser check: header text `Alternar barra lateral / Painel / Notificações`, `hasQueryInHeader: false`.\n",
+  "status": "done",
+  "milestone": "",
+  "commit_hash": "",
+  "priority": "",
+  "type": "",
+  "ref_id": "GHST-59",
+  "legacy_id": "",
+  "created_at": "2026-05-26T19:35:14.591224Z",
+  "updated_at": "2026-05-26T19:36:22.649279Z"
+}
