@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\FinalizeUserExport;
 use App\Mail\UserExportReady;
 use App\Models\User;
 use App\Models\UserExport;
 use App\Models\UserProfile;
 use App\Notifications\UserExportCompleted;
+use App\Notifications\UserExportFailed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -244,5 +246,47 @@ class UserExportTest extends TestCase
         $this->assertStringContainsString('1 linha', $payload['body']);
         $this->assertStringNotContainsString('1 linhas', $payload['body']);
         $this->assertStringContainsString('download', $payload['body']);
+    }
+
+    public function test_export_fails_when_a_chunk_file_is_missing(): void
+    {
+        Storage::fake('local');
+        Notification::fake();
+        Mail::fake();
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        UserProfile::factory()->create([
+            'id' => $admin->id,
+            'email' => 'admin@example.com',
+        ]);
+
+        $export = UserExport::query()->create([
+            'user_id' => $admin->id,
+            'status' => 'pending',
+            'part_count' => 2,
+        ]);
+
+        // Only write chunk 1 — chunk 2 is missing
+        Storage::disk('local')->put(
+            "user-exports/{$export->id}/parts/1.csv",
+            "1,user-one\n"
+        );
+
+        $job = new FinalizeUserExport($export->id);
+
+        try {
+            $job->handle();
+            $this->fail('Expected RuntimeException for missing chunk.');
+        } catch (\RuntimeException $e) {
+            $job->failed($e);
+        }
+
+        $export->refresh();
+
+        $this->assertSame('failed', $export->status);
+        $this->assertStringContainsString('chunk 2', $export->error_message);
+
+        Notification::assertSentTo($admin, UserExportFailed::class);
+        Mail::assertNothingSent();
     }
 }

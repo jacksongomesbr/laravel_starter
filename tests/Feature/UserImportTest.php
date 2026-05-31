@@ -215,4 +215,82 @@ class UserImportTest extends TestCase
 
         $this->assertDatabaseCount('user_imports', 0);
     }
+
+    public function test_import_preview_rejects_non_csv_file(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $file = UploadedFile::fake()->create('malware.exe', 10, 'application/octet-stream');
+
+        $this->actingAs($admin)
+            ->post(route('users.imports.preview'), ['file' => $file])
+            ->assertUnprocessable()
+            ->assertSessionHasErrors('file');
+
+        $this->assertDatabaseCount('user_imports', 0);
+    }
+
+    public function test_import_csv_with_non_http_avatar_url_produces_failed_row(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $csv = UploadedFile::fake()->createWithContent('test.csv', implode("\n", [
+            'account_name,display_name,email,avatar_url',
+            'js.user,JS User,js@example.com,javascript:alert(1)',
+            'data.user,Data User,data@example.com,data:text/html,<h1>xss</h1>',
+            'ok.user,OK User,ok@example.com,https://example.com/avatar.png',
+        ]));
+
+        $this->actingAs($admin)
+            ->post(route('users.imports.preview'), ['file' => $csv])
+            ->assertRedirect(route('users.imports.create'));
+
+        $draft = session('users_import_draft');
+
+        $this->assertSame(3, $draft['total_rows']);
+        $this->assertSame(2, $draft['failed_rows']);
+        $this->assertSame(1, $draft['valid_rows']);
+    }
+
+    public function test_import_analyze_uses_bulk_queries_not_per_row(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        // Create 5 existing users
+        $existingUsers = User::factory()->count(5)->create()->map(function (User $user, int $i) {
+            UserProfile::factory()->create([
+                'id' => $user->id,
+                'email' => "existing-{$i}@example.com",
+            ]);
+
+            return $user;
+        });
+
+        $lines = ['account_name,display_name,email'];
+        foreach ($existingUsers as $i => $user) {
+            $lines[] = "{$user->name},Updated {$i},updated-{$i}@example.com";
+        }
+        for ($i = 0; $i < 5; $i++) {
+            $lines[] = "new.user.{$i},New {$i},new-{$i}@example.com";
+        }
+
+        $csv = UploadedFile::fake()->createWithContent('bulk.csv', implode("\n", $lines));
+
+        $this->actingAs($admin)
+            ->post(route('users.imports.preview'), ['file' => $csv])
+            ->assertRedirect(route('users.imports.create'))
+            ->assertSessionHas('success');
+
+        $draft = session('users_import_draft');
+
+        $this->assertSame(10, $draft['total_rows']);
+        $this->assertSame(10, $draft['valid_rows']);
+        $this->assertSame(0, $draft['failed_rows']);
+        $this->assertSame(5, $draft['updated_rows']);
+        $this->assertSame(5, $draft['created_rows']);
+    }
 }

@@ -74,6 +74,43 @@ class NotificationRoutesTest extends TestCase
         $this->assertSame(1, app(NotificationController::class)->unreadCount());
     }
 
+    public function test_notification_summary_aggregate_counts_are_accurate(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        DB::table('notifications')->delete();
+
+        $this->createNotification($admin, NewUserRegistered::class, 'Novo usuário 1');
+        $this->createNotification($admin, NewUserRegistered::class, 'Novo usuário 2');
+        $this->createNotification($admin, UserExportCompleted::class, 'Exportação');
+        $this->createNotification($admin, 'App\\Notifications\\UserImportCompleted', 'Importação');
+        $this->createNotification($admin, 'App\\Notifications\\UserImportFailed', 'Falha');
+
+        DB::table('notifications')
+            ->where('type', NewUserRegistered::class)
+            ->orderBy('created_at')
+            ->limit(1)
+            ->update(['read_at' => now()]);
+
+        $response = $this->actingAs($admin)->get(route('notifications.index'));
+
+        $response->assertOk();
+
+        $summary = $response->inertiaProps('summary');
+
+        $this->assertSame(5, $summary['total']);
+        $this->assertSame(4, $summary['unread']);
+        $this->assertSame(1, $summary['read']);
+
+        $metrics = collect($summary['metrics'])->keyBy('label');
+
+        $this->assertSame(5, $metrics['Total']['value']);
+        $this->assertSame(4, $metrics['Não lidas']['value']);
+        $this->assertSame('danger', $metrics['Não lidas']['tone']);
+        $this->assertSame(1, $metrics['Exportações']['value']);
+        $this->assertSame(2, $metrics['Importações']['value']);
+        $this->assertSame(2, $metrics['Usuários']['value']);
+    }
+
     private function createNotification(User $user, string $type, string $title): void
     {
         DB::table('notifications')->insert([

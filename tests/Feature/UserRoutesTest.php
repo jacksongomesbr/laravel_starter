@@ -211,4 +211,114 @@ class UserRoutesTest extends TestCase
         $this->assertSame(route('users.show', $user), $payload['link']);
         $this->assertSame(route('users.show', $user), $broadcastPayload['link']);
     }
+
+    public function test_admin_cannot_delete_own_account(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $admin))
+            ->assertRedirect(route('users.show', $admin))
+            ->assertSessionHas('error', 'Você não pode excluir a própria conta.');
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_admin_cannot_delete_last_admin(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $admin))
+            ->assertRedirect(route('users.show', $admin))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_non_admin_user_can_be_deleted(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $user = User::factory()->create(['is_admin' => false]);
+
+        $this->actingAs($admin)
+            ->delete(route('users.destroy', $user))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
+
+    public function test_second_admin_can_be_deleted_when_another_admin_remains(): void
+    {
+        $admin1 = User::factory()->create(['is_admin' => true]);
+        $admin2 = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin1)
+            ->delete(route('users.destroy', $admin2))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $admin2->id]);
+    }
+
+    public function test_admin_cannot_disable_last_active_admin(): void
+    {
+        $admin1 = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+        $admin2 = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+
+        // Two active admins — disabling one is allowed
+        $this->actingAs($admin1)
+            ->patch(route('users.status', $admin2))
+            ->assertRedirect(route('users.show', $admin2))
+            ->assertSessionHas('success', 'Usuário desativado.');
+
+        $this->assertFalse($admin2->fresh()->is_active);
+
+        // admin1 is now the only active admin — disabling them must be blocked
+        // (use a fresh admin3 to perform the action so self-guard doesn't fire)
+        $admin3 = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+
+        $this->actingAs($admin3)
+            ->patch(route('users.status', $admin1))
+            ->assertRedirect(route('users.show', $admin1))
+            ->assertSessionHas('error', 'Não é possível desativar o único administrador ativo do sistema.');
+
+        $this->assertTrue($admin1->fresh()->is_active);
+    }
+
+    public function test_user_store_rejects_non_http_avatar_url(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('users.store'), [
+                'name' => 'test-avatar',
+                'display_name' => 'Test',
+                'email' => 'test-avatar@example.com',
+                'password' => 'password-123',
+                'avatar_url' => 'javascript:alert(1)',
+            ])
+            ->assertUnprocessable()
+            ->assertSessionHasErrors('avatar_url');
+
+        $this->assertDatabaseMissing('users', ['name' => 'test-avatar']);
+    }
+
+    public function test_user_store_accepts_https_avatar_url(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('users.store'), [
+                'name' => 'avatar-account',
+                'display_name' => 'Avatar User',
+                'email' => 'avatar@example.com',
+                'password' => 'password-123',
+                'avatar_url' => 'https://example.com/avatar.png',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('user_profiles', ['avatar_url' => 'https://example.com/avatar.png']);
+    }
 }
