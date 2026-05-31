@@ -49,9 +49,9 @@ class UserImportTest extends TestCase
         ]);
 
         $csv = UploadedFile::fake()->createWithContent('usuarios.csv', implode("\n", [
-            'account_name,display_name,email,identification_document,phone_number,avatar_url,is_admin,is_active',
-            'existing.user,Usuário Atualizado,updated@example.com,111,+55 11 99999-0000,,sim,inativa',
-            'new.user,Usuário Novo,new@example.com,222,+55 21 98888-0000,https://example.com/avatar.png,não,ativa',
+            'account_name,display_name,email,identification_document,phone_number,avatar_url,is_active',
+            'existing.user,Usuário Atualizado,updated@example.com,111,+55 11 99999-0000,,inativa',
+            'new.user,Usuário Novo,new@example.com,222,+55 21 98888-0000,https://example.com/avatar.png,ativa',
         ]));
 
         $this->actingAs($admin)
@@ -83,7 +83,7 @@ class UserImportTest extends TestCase
         $this->assertSame(1, $import->created_rows);
         $this->assertSame(1, $import->updated_rows);
         $this->assertNull(session('users_import_draft'));
-        $this->assertTrue($existing->is_admin);
+        $this->assertFalse($existing->is_admin); // is_admin not importable
         $this->assertFalse($existing->is_active);
         $this->assertDatabaseHas('user_profiles', [
             'id' => $existing->id,
@@ -91,7 +91,7 @@ class UserImportTest extends TestCase
             'display_name' => 'Usuário Atualizado',
         ]);
         $this->assertTrue(Hash::check('password', $existing->password));
-        $this->assertFalse($newUser->is_admin);
+        $this->assertFalse($newUser->is_admin); // new users always created as non-admin
         $this->assertTrue($newUser->is_active);
         $this->assertTrue($newUser->password_setup_required);
         $this->assertDatabaseHas('user_profiles', [
@@ -193,7 +193,7 @@ class UserImportTest extends TestCase
         $import = UserImport::query()->firstOrFail();
         $existing->refresh();
 
-        $this->assertTrue($existing->is_admin);
+        $this->assertFalse($existing->is_admin); // is_admin column in export CSV is ignored on import
         $this->assertFalse($existing->is_active);
         $this->assertDatabaseHas('user_profiles', [
             'id' => $existing->id,

@@ -18,7 +18,6 @@ class UserImportCsv
         'identification_document',
         'phone_number',
         'avatar_url',
-        'is_admin',
         'is_active',
     ];
 
@@ -34,7 +33,6 @@ class UserImportCsv
         'documento de identificação' => 'identification_document',
         'telefone' => 'phone_number',
         'url do avatar' => 'avatar_url',
-        'administrador' => 'is_admin',
         'status da conta' => 'is_active',
     ];
 
@@ -162,7 +160,6 @@ class UserImportCsv
                     'account_name' => $row['account_name'],
                     'display_name' => $row['display_name'],
                     'email' => $row['email'],
-                    'is_admin' => $row['is_admin'] ? 'sim' : 'não',
                     'is_active' => $row['is_active'] ? 'ativa' : 'inativa',
                     'errors' => $errors,
                 ];
@@ -238,7 +235,6 @@ class UserImportCsv
 
                     if ($user) {
                         $user->update([
-                            'is_admin' => $row['is_admin'],
                             'is_active' => $row['is_active'],
                         ]);
                         $updatedRows++;
@@ -246,7 +242,6 @@ class UserImportCsv
                         $user = User::create([
                             'name' => $row['account_name'],
                             'password' => Hash::make(Str::random(32)),
-                            'is_admin' => $row['is_admin'],
                             'is_active' => $row['is_active'],
                             'password_setup_required' => true,
                         ]);
@@ -311,7 +306,6 @@ class UserImportCsv
             'identification_document' => trim((string) ($row['identification_document'] ?? '')) ?: null,
             'phone_number' => trim((string) ($row['phone_number'] ?? '')) ?: null,
             'avatar_url' => trim((string) ($row['avatar_url'] ?? '')) ?: null,
-            'is_admin' => $this->booleanValue($row['is_admin'] ?? null, false),
             'is_active' => $this->booleanValue($row['is_active'] ?? null, true),
         ];
     }
