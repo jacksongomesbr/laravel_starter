@@ -143,6 +143,11 @@ class UserController extends Controller
                 ->with('error', 'Você não pode desativar a própria conta.');
         }
 
+        if ($user->is_admin && $user->is_active && User::query()->where('is_admin', true)->where('is_active', true)->count() <= 1) {
+            return redirect()->route('users.show', $user)
+                ->with('error', 'Não é possível desativar o único administrador ativo do sistema.');
+        }
+
         $user->update([
             'is_active' => ! $user->is_active,
         ]);
@@ -168,6 +173,16 @@ class UserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
+        if ($user->is(auth()->user())) {
+            return redirect()->route('users.show', $user)
+                ->with('error', 'Você não pode excluir a própria conta.');
+        }
+
+        if ($user->is_admin && User::query()->where('is_admin', true)->count() <= 1) {
+            return redirect()->route('users.show', $user)
+                ->with('error', 'Não é possível excluir o único administrador do sistema.');
+        }
+
         $user->delete();
 
         return redirect()->route('users.index')

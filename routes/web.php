@@ -40,14 +40,14 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', LoginController::class)->name('login');
-    Route::post('/login', AuthenticateController::class)->name('login.store');
+    Route::post('/login', AuthenticateController::class)->middleware('throttle:login')->name('login.store');
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::get('/register/account-name', [RegisterController::class, 'checkAccountName'])->name('register.account-name');
-    Route::post('/register/setup-link', [RegisterController::class, 'resendSetupLink'])->name('register.setup-link');
+    Route::get('/register/account-name', [RegisterController::class, 'checkAccountName'])->middleware('throttle:register.account-name')->name('register.account-name');
+    Route::post('/register/setup-link', [RegisterController::class, 'resendSetupLink'])->middleware('throttle:register.setup-link')->name('register.setup-link');
     Route::post('/register/email', [RegisterController::class, 'correctRegistrationEmail'])->name('register.email');
     Route::get('/register/setup-password/{token}', [RegisterController::class, 'setupPassword'])->name('register.password.setup');
     Route::post('/register/setup-password', [RegisterController::class, 'completePasswordSetup'])->name('register.password.complete');
-    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register.store')->name('register.store');
 });
 
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');

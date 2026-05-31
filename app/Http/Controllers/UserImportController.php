@@ -49,7 +49,7 @@ class UserImportController extends Controller
     public function preview(Request $request, UserImportCsv $csv): RedirectResponse
     {
         $validated = $request->validate([
-            'file' => ['required', 'file', 'max:5120'],
+            'file' => ['required', 'file', 'max:5120', 'mimes:csv,txt'],
         ]);
 
         $file = $validated['file'];

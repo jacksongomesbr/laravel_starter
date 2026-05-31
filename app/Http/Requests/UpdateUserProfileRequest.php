@@ -17,7 +17,7 @@ class UpdateUserProfileRequest extends FormRequest
             'display_name' => ['required', 'string', 'max:255'],
             'identification_document' => ['nullable', 'string', 'max:255'],
             'phone_number' => ['nullable', 'string', 'max:255'],
-            'avatar_url' => ['nullable', 'string', 'url', 'max:2048'],
+            'avatar_url' => ['nullable', 'string', 'url', 'max:2048', 'regex:/^https?:\/\//'],
         ];
     }
 }

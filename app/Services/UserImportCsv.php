@@ -276,8 +276,11 @@ class UserImportCsv
             $errors[] = 'Email duplicado no arquivo.';
         }
 
-        if ($row['avatar_url'] && ! filter_var($row['avatar_url'], FILTER_VALIDATE_URL)) {
-            $errors[] = 'URL do avatar inválida.';
+        if ($row['avatar_url']) {
+            $scheme = parse_url($row['avatar_url'], PHP_URL_SCHEME);
+            if (! filter_var($row['avatar_url'], FILTER_VALIDATE_URL) || ! in_array($scheme, ['http', 'https'], true)) {
+                $errors[] = 'URL do avatar inválida.';
+            }
         }
 
         return $errors;

@@ -65,7 +65,7 @@ class FinalizeUserExport implements ShouldQueue
             $partPath = "{$directory}/parts/{$sequence}.csv";
 
             if (! $disk->exists($partPath)) {
-                continue;
+                throw new \RuntimeException("Export chunk {$sequence} missing for export {$this->exportId}.");
             }
 
             $part = fopen($disk->path($partPath), 'r');

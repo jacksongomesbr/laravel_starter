@@ -23,7 +23,7 @@ class StoreUserRequest extends FormRequest
             'is_admin' => ['boolean'],
             'identification_document' => ['nullable', 'string', 'max:255'],
             'phone_number' => ['nullable', 'string', 'max:255'],
-            'avatar_url' => ['nullable', 'string', 'url', 'max:255'],
+            'avatar_url' => ['nullable', 'string', 'url', 'max:255', 'regex:/^https?:\/\//'],
         ];
     }
 }

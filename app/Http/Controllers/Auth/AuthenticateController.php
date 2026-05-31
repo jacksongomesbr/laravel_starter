@@ -20,15 +20,17 @@ class AuthenticateController extends Controller
             ]);
         }
 
+        $request->session()->regenerate();
+
         if (! $request->user()->is_active) {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
                 'name' => 'Esta conta está desativada.',
             ]);
         }
-
-        $request->session()->regenerate();
 
         return redirect()->intended(route('home'));
     }
