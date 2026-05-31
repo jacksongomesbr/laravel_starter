@@ -83,7 +83,7 @@ class UserImportController extends Controller
                 : 'Arquivo analisado. Confirme para iniciar a importação.');
     }
 
-    public function confirm(Request $request, UserImportCsv $csv): RedirectResponse
+    public function confirm(Request $request): RedirectResponse
     {
         $draft = $request->session()->get(self::DRAFT_SESSION_KEY);
 
@@ -101,10 +101,7 @@ class UserImportController extends Controller
                 ->with('error', 'O arquivo temporário expirou. Envie o CSV novamente.');
         }
 
-        $analysis = $csv->analyze($disk->path($draft['file_path']));
-        $summary = $analysis['summary'];
-
-        if ($summary['failed_rows'] > 0 || $summary['valid_rows'] === 0 || $analysis['errors'] !== []) {
+        if (($draft['failed_rows'] ?? 0) > 0 || ($draft['valid_rows'] ?? 0) === 0 || ($draft['error_message'] ?? '') !== '') {
             return redirect()->route('users.imports.create')
                 ->with('error', 'A importação não pode iniciar com erros no preview.');
         }
@@ -115,11 +112,11 @@ class UserImportController extends Controller
             'file_disk' => $draft['file_disk'],
             'file_path' => 'pending',
             'file_size' => $draft['file_size'],
-            'total_rows' => $summary['total_rows'],
-            'valid_rows' => $summary['valid_rows'],
-            'created_rows' => $summary['created_rows'],
-            'updated_rows' => $summary['updated_rows'],
-            'failed_rows' => $summary['failed_rows'],
+            'total_rows' => $draft['total_rows'],
+            'valid_rows' => $draft['valid_rows'],
+            'created_rows' => $draft['created_rows'],
+            'updated_rows' => $draft['updated_rows'],
+            'failed_rows' => $draft['failed_rows'],
         ]);
 
         $finalPath = "user-imports/{$import->id}/source.csv";

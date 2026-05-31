@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          install: true
+
+      - name: Cache Docker layers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-buildx-${{ hashFiles('Dockerfile', 'composer.lock', 'package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-buildx-
+
+      - name: Build development image
+        run: |
+          docker buildx build \
+            --target development \
+            --tag laravel_app:dev \
+            --load \
+            --cache-from type=local,src=/tmp/.buildx-cache \
+            --cache-to type=local,dest=/tmp/.buildx-cache-new,mode=max \
+            .
+        env:
+          DOCKER_BUILDKIT: 1
+
+      - name: Move build cache
+        run: |
+          rm -rf /tmp/.buildx-cache
+          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+
+      - name: Install PHP dependencies
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install JS dependencies
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app npm ci --no-audit
+
+      - name: Run tests
+        run: ./bin/docker-test
+
+      - name: Check PHP formatting
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app ./vendor/bin/pint --test
+
+      - name: Build frontend assets
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app npm run build
+
+      - name: Typecheck frontend
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app npm run typecheck
+
+      - name: PHP security audit
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app composer audit
+        continue-on-error: true
+
+      - name: npm security audit
+        run: docker compose run --rm --no-deps -e DB_WAIT_TIMEOUT=0 app npm audit --audit-level=moderate
+        continue-on-error: true

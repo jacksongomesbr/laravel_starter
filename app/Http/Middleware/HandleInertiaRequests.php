@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -25,7 +26,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->load('userProfile'),
                 'unread_count' => $request->user()
-                    ? $request->user()->unreadNotifications()->count()
+                    ? Cache::remember("unread_count:{$request->user()->id}", 30, fn () => $request->user()->unreadNotifications()->count())
                     : 0,
             ],
             'app' => [

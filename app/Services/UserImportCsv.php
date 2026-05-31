@@ -65,6 +65,46 @@ class UserImportCsv
             ]);
         }
 
+        // First pass: read all rows into memory
+        $rawData = [];
+        while (($line = fgetcsv($handle, escape: '')) !== false) {
+            if (! $this->blankLine($line)) {
+                $rawRow = array_combine($headers, array_pad($line, count($headers), ''));
+                $rawData[] = $this->normalizeRow($rawRow ?: []);
+            }
+        }
+
+        fclose($handle);
+
+        if ($rawData === []) {
+            return [
+                'headers' => self::HEADERS,
+                'rows' => [],
+                'preview_rows' => [],
+                'summary' => [
+                    'total_rows' => 0,
+                    'valid_rows' => 0,
+                    'created_rows' => 0,
+                    'updated_rows' => 0,
+                    'failed_rows' => 0,
+                ],
+                'errors' => [],
+            ];
+        }
+
+        // Bulk DB lookups — 2 queries regardless of row count
+        $accountNames = array_values(array_filter(array_column($rawData, 'account_name'), fn ($n) => $n !== ''));
+        $emails = array_values(array_filter(array_column($rawData, 'email'), fn ($e) => $e !== ''));
+
+        $existingUsers = $accountNames !== []
+            ? User::query()->whereIn('name', $accountNames)->pluck('id', 'name')->all()
+            : [];
+
+        $existingProfiles = $emails !== []
+            ? UserProfile::query()->whereIn('email', $emails)->pluck('id', 'email')->all()
+            : [];
+
+        // Second pass: validate with in-memory lookups
         $rows = [];
         $preview = [];
         $lineNumber = 1;
@@ -74,19 +114,12 @@ class UserImportCsv
         $updatedRows = 0;
         $failedRows = 0;
 
-        while (($line = fgetcsv($handle, escape: '')) !== false) {
+        foreach ($rawData as $row) {
             $lineNumber++;
 
-            if ($this->blankLine($line)) {
-                continue;
-            }
-
-            $rawRow = array_combine($headers, array_pad($line, count($headers), ''));
-            $row = $this->normalizeRow($rawRow ?: []);
             $errors = $this->validateRow($row, $seenAccounts, $seenEmails);
-            $user = $row['account_name'] !== ''
-                ? User::query()->where('name', $row['account_name'])->first()
-                : null;
+
+            $userId = $existingUsers[$row['account_name']] ?? null;
 
             if ($row['account_name'] !== '') {
                 $seenAccounts[$row['account_name']] = true;
@@ -97,14 +130,14 @@ class UserImportCsv
             }
 
             if ($row['email'] !== '') {
-                $profile = UserProfile::query()->where('email', $row['email'])->first();
+                $profileUserId = $existingProfiles[$row['email']] ?? null;
 
-                if ($profile && $profile->id !== $user?->id) {
+                if ($profileUserId !== null && $profileUserId !== $userId) {
                     $errors[] = 'Email já pertence a outro usuário.';
                 }
             }
 
-            $action = $user ? 'update' : 'create';
+            $action = $userId !== null ? 'update' : 'create';
             $failed = $errors !== [];
 
             if ($failed) {
@@ -136,8 +169,6 @@ class UserImportCsv
             }
         }
 
-        fclose($handle);
-
         return [
             'headers' => self::HEADERS,
             'rows' => $rows,
@@ -153,29 +184,56 @@ class UserImportCsv
         ];
     }
 
+    /**
+     * Process the CSV file directly without re-running analyze().
+     * Each row is committed in its own nested transaction so a TOCTOU conflict
+     * on one row does not roll back the rest of the import.
+     */
     public function process(string $path): array
     {
-        $analysis = $this->analyze($path, 0);
-        $summary = $analysis['summary'];
+        $handle = fopen($path, 'r');
 
-        if ($analysis['errors'] !== []) {
-            throw new RuntimeException(implode(' ', $analysis['errors']));
+        if ($handle === false) {
+            throw new RuntimeException('Não foi possível abrir o arquivo CSV.');
         }
 
-        if ($summary['total_rows'] === 0) {
+        $rawHeaders = fgetcsv($handle, escape: '');
+
+        if ($rawHeaders === false) {
+            fclose($handle);
+            throw new RuntimeException('O arquivo CSV está vazio.');
+        }
+
+        $headers = array_map(fn ($header) => $this->normalizeHeader($header), $rawHeaders);
+        $missingHeaders = array_values(array_diff(self::REQUIRED_HEADERS, $headers));
+
+        if ($missingHeaders !== []) {
+            fclose($handle);
+            throw new RuntimeException('Cabeçalhos obrigatórios ausentes: '.implode(', ', $missingHeaders).'.');
+        }
+
+        $rawData = [];
+        while (($line = fgetcsv($handle, escape: '')) !== false) {
+            if (! $this->blankLine($line)) {
+                $rawRow = array_combine($headers, array_pad($line, count($headers), ''));
+                $rawData[] = $this->normalizeRow($rawRow ?: []);
+            }
+        }
+
+        fclose($handle);
+
+        if ($rawData === []) {
             throw new RuntimeException('O CSV não possui linhas para importar.');
         }
 
-        if ($summary['failed_rows'] > 0) {
-            throw new RuntimeException('Corrija os erros do preview antes de confirmar a importação.');
-        }
-
+        $totalRows = count($rawData);
         $createdRows = 0;
         $updatedRows = 0;
+        $failedRows = 0;
 
-        foreach (array_chunk($analysis['rows'], 100) as $chunk) {
-            DB::transaction(function () use ($chunk, &$createdRows, &$updatedRows): void {
-                foreach ($chunk as $row) {
+        foreach ($rawData as $row) {
+            try {
+                DB::transaction(function () use ($row, &$createdRows, &$updatedRows): void {
                     $user = User::query()->where('name', $row['account_name'])->first();
 
                     if ($user) {
@@ -205,14 +263,18 @@ class UserImportCsv
                             'avatar_url' => $row['avatar_url'],
                         ]
                     );
-                }
-            });
+                });
+            } catch (\Throwable) {
+                $failedRows++;
+            }
         }
 
         return [
-            ...$summary,
+            'total_rows' => $totalRows,
+            'valid_rows' => $totalRows - $failedRows,
             'created_rows' => $createdRows,
             'updated_rows' => $updatedRows,
+            'failed_rows' => $failedRows,
         ];
     }
 

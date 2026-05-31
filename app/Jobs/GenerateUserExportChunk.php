@@ -37,7 +37,7 @@ class GenerateUserExportChunk implements ShouldQueue
             ->with('userProfile')
             ->whereIn('id', $this->userIds)
             ->orderBy('id')
-            ->get()
+            ->lazy()
             ->each(function (User $user) use ($handle): void {
                 $profile = $user->userProfile;
 

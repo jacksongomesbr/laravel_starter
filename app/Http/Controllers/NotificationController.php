@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,27 +28,26 @@ class NotificationController extends Controller
         }
 
         $baseQuery = $this->visibleNotifications($request->user());
-        $notificationsQuery = (clone $baseQuery)
+        $filteredQuery = (clone $baseQuery)
             ->when($status === 'unread', fn ($query) => $query->whereNull('read_at'))
             ->when($status === 'read', fn ($query) => $query->whereNotNull('read_at'))
             ->when($type !== 'all', fn ($query) => $this->applyTypeFilter($query, $type));
 
-        $notifications = $this->visibleNotifications($request->user())
-            ->when($status === 'unread', fn ($query) => $query->whereNull('read_at'))
-            ->when($status === 'read', fn ($query) => $query->whereNotNull('read_at'))
-            ->when($type !== 'all', fn ($query) => $this->applyTypeFilter($query, $type))
+        $notifications = (clone $filteredQuery)
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
+        $counts = $this->aggregateCounts($baseQuery, $request->user()->is_admin);
+
         return Inertia::render('Notifications/Index', [
             'notifications' => $notifications->through(fn ($n) => $this->format($n)),
             'summary' => [
-                'total' => (clone $baseQuery)->count(),
-                'filtered' => $notificationsQuery->count(),
-                'unread' => (clone $baseQuery)->whereNull('read_at')->count(),
-                'read' => (clone $baseQuery)->whereNotNull('read_at')->count(),
-                'metrics' => $this->summaryMetrics($baseQuery, $request->user()->is_admin),
+                'total' => $counts['total'],
+                'filtered' => $filteredQuery->count(),
+                'unread' => $counts['unread'],
+                'read' => $counts['read'],
+                'metrics' => $this->summaryMetrics($counts, $request->user()->is_admin),
             ],
             'typeFilters' => $typeFilters,
             'filters' => [
@@ -77,6 +77,7 @@ class NotificationController extends Controller
 
         if ($notification->read_at === null) {
             $notification->markAsRead();
+            Cache::forget("unread_count:{$notification->notifiable_id}");
         }
 
         if (request()->expectsJson()) {
@@ -88,10 +89,14 @@ class NotificationController extends Controller
 
     public function markAllAsRead(): RedirectResponse
     {
-        $this->visibleNotifications(Auth::user())
+        $user = Auth::user();
+
+        $this->visibleNotifications($user)
             ->whereNull('read_at')
             ->get()
             ->markAsRead();
+
+        Cache::forget("unread_count:{$user->id}");
 
         return redirect()->back();
     }
@@ -167,39 +172,44 @@ class NotificationController extends Controller
         return $filters;
     }
 
-    private function summaryMetrics($baseQuery, bool $isAdmin): array
+    private function aggregateCounts($baseQuery, bool $isAdmin): array
+    {
+        $row = (clone $baseQuery)
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) as unread,
+                SUM(CASE WHEN read_at IS NOT NULL THEN 1 ELSE 0 END) as read,
+                SUM(CASE WHEN type LIKE '%UserExportCompleted' OR type LIKE '%UserExportFailed' THEN 1 ELSE 0 END) as exports,
+                SUM(CASE WHEN type LIKE '%UserImportCompleted' OR type LIKE '%UserImportFailed' THEN 1 ELSE 0 END) as imports,
+                SUM(CASE WHEN type LIKE '%NewUserRegistered' THEN 1 ELSE 0 END) as users
+            ")
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'unread' => (int) ($row->unread ?? 0),
+            'read' => (int) ($row->read ?? 0),
+            'exports' => (int) ($row->exports ?? 0),
+            'imports' => (int) ($row->imports ?? 0),
+            'users' => (int) ($row->users ?? 0),
+        ];
+    }
+
+    private function summaryMetrics(array $counts, bool $isAdmin): array
     {
         $metrics = [
-            ['label' => 'Total', 'value' => (clone $baseQuery)->count(), 'tone' => 'primary'],
+            ['label' => 'Total', 'value' => $counts['total'], 'tone' => 'primary'],
             [
                 'label' => 'Não lidas',
-                'value' => (clone $baseQuery)->whereNull('read_at')->count(),
-                'tone' => (clone $baseQuery)->whereNull('read_at')->exists() ? 'danger' : 'neutral',
+                'value' => $counts['unread'],
+                'tone' => $counts['unread'] > 0 ? 'danger' : 'neutral',
             ],
         ];
 
         if ($isAdmin) {
-            $metrics[] = [
-                'label' => 'Exportações',
-                'value' => (clone $baseQuery)->where(function ($query): void {
-                    $query->where('type', 'like', '%UserExportCompleted')
-                        ->orWhere('type', 'like', '%UserExportFailed');
-                })->count(),
-                'tone' => 'success',
-            ];
-            $metrics[] = [
-                'label' => 'Importações',
-                'value' => (clone $baseQuery)->where(function ($query): void {
-                    $query->where('type', 'like', '%UserImportCompleted')
-                        ->orWhere('type', 'like', '%UserImportFailed');
-                })->count(),
-                'tone' => 'primary',
-            ];
-            $metrics[] = [
-                'label' => 'Usuários',
-                'value' => (clone $baseQuery)->where('type', 'like', '%NewUserRegistered')->count(),
-                'tone' => 'neutral',
-            ];
+            $metrics[] = ['label' => 'Exportações', 'value' => $counts['exports'], 'tone' => 'success'];
+            $metrics[] = ['label' => 'Importações', 'value' => $counts['imports'], 'tone' => 'primary'];
+            $metrics[] = ['label' => 'Usuários', 'value' => $counts['users'], 'tone' => 'neutral'];
         }
 
         return $metrics;
